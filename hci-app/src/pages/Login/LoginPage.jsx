@@ -1,18 +1,30 @@
-import React, {useState} from "react";
-import doctor from "../../assets/Doctor.png"
-import logo from "../../assets/logo.png"
+import React, { useEffect, useState } from "react";
+import doctor from "../../assets/Doctor.png";
+import logo from "../../assets/logo.png";
 import "./style.css";
+import ForgotPasswordPopup from "./ForgotPasswordPopup";
 
-export const LoginPage = () => {
-    const [email, setEmail] = React.useState("");
-    const [password, setPassword] = React.useState("");
+const LoginPage = () => {
+    const [showPopup, setShowPopup] = useState(false);
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
+    useEffect(() => {
+        if (!localStorage.getItem("adminPassword")) {
+            localStorage.setItem("adminPassword", "admin123");
+        }
+    }, []);
 
     const handleLogin = (e) => {
         e.preventDefault();
-        console.log("Email: ", email);
-        console.log("Password: ", password);
-        //TODO: Send request to backend
-    }
+        const savedPassword = localStorage.getItem("adminPassword");
+
+        if (email === "admin@example.com" && password === savedPassword) {
+            alert("✅ Login success!");
+        } else {
+            alert("❌ Login failed: Invalid credentials");
+        }
+    };
 
     return (
         <div className="login">
@@ -61,7 +73,7 @@ export const LoginPage = () => {
                             <button
                                 type="button"
                                 className="text-wrapper-6 interactive-link"
-                                onClick={() => alert("Forgot password clicked")}
+                                onClick={() => setShowPopup(true)}
                             >
                                 Forgot password ?
                             </button>
@@ -76,10 +88,12 @@ export const LoginPage = () => {
                         </form>
                     </div>
                 </div>
-
                 <img className="doctor" alt="Doctor" src={doctor} />
             </div>
+
+            {showPopup && <ForgotPasswordPopup onClose={() => setShowPopup(false)} />}
         </div>
     );
 };
+
 export default LoginPage;
