@@ -35,14 +35,21 @@ const MedicinePage = () => {
     age: "44",
     idNumber: "12345678",
     gender: "Male",
-    medicalCondition: "Cough"
+    medicalCondition: "Cancer"
   };
 
-  const handleQuantityChange = (medicine, value) => {
-    setSelectedMedicines(prev => ({
-      ...prev,
-      [medicine]: Math.max(0, (prev[medicine] || 0) + value)
-    }));
+  const handleQuantityChange = (medicine, event) => {
+    const quantity = parseInt(event.target.value);
+    setSelectedMedicines(prev => {
+      if (quantity === 0) {
+        const { [medicine]: removed, ...rest } = prev;
+        return rest;
+      }
+      return {
+        ...prev,
+        [medicine]: quantity
+      };
+    });
   };
 
   const handleAddMedicine = (medicine) => {
@@ -85,20 +92,17 @@ const MedicinePage = () => {
             <div key={index} className="medicine-item">
               <span>{index + 1}. {medicine}</span>
               <div className="quantity-control">
-                <button 
-                  className="remove-btn"
-                  onClick={() => handleRemoveMedicine(medicine)}
-                  disabled={!selectedMedicines[medicine]}
+                <select
+                  value={selectedMedicines[medicine] || 0}
+                  onChange={(e) => handleQuantityChange(medicine, e)}
+                  className="quantity-select"
                 >
-                  -
-                </button>
-                <span>{selectedMedicines[medicine] || 0}</span>
-                <button 
-                  className="add-btn"
-                  onClick={() => handleAddMedicine(medicine)}
-                >
-                  +
-                </button>
+                  {[...Array(11)].map((_, i) => (
+                    <option key={i} value={i}>
+                      {i}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           ))}
