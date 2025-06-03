@@ -1,5 +1,10 @@
 import { useState } from 'react';
 import './MedicinePage.css';
+import calendarIcon from '../../assets/dob.png'
+import ageIcon from '../../assets/age.png'
+import genderIcon from '../../assets/gender.png'
+import idIcon from '../../assets/id.png'
+import medIcon from '../../assets/medcon.png'
 
 const MedicinePage = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -102,25 +107,32 @@ const MedicinePage = () => {
 
       <div className="right-panel">
         <div className="patient-info">
-          <h2>{patientInfo.name}</h2>
+          <div className = "patient-info-title">
+            {patientInfo.name}
+          </div>
           <div className="info-grid">
             <div className="info-item">
+              <img src = {calendarIcon} alt = "Calendar" className = "info-icon"/>
               <span>DOB:</span>
               <span>{patientInfo.dob}</span>
             </div>
             <div className="info-item">
+              <img src = {idIcon} alt = "ID" className = "info-icon"/>
               <span>ID Number:</span>
               <span>{patientInfo.idNumber}</span>
             </div>
             <div className="info-item">
+              <img src = {ageIcon} alt = "Age" className = "info-icon"/>
               <span>Age:</span>
               <span>{patientInfo.age}</span>
             </div>
             <div className="info-item">
+              <img src = {genderIcon} alt = "Gender" className = "info-icon"/>
               <span>Gender:</span>
               <span>{patientInfo.gender}</span>
             </div>
             <div className="info-item">
+              <img src = {medIcon} alt = "MedCon" className = "info-icon" />
               <span>Medical condition:</span>
               <span>{patientInfo.medicalCondition}</span>
             </div>
