@@ -1,5 +1,3 @@
-// File: ForgotPasswordPopup.jsx (local logic)
-
 import React, { useState } from "react";
 import "./ForgotPasswordPopup.css";
 
