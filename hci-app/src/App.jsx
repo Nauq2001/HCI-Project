@@ -1,6 +1,6 @@
 import LoginPage from "./pages/Login/LoginPage";
 import Sidebar from "./components/Sidebar/Sidebar"
 function App() {
-    return <Sidebar />;
+    return <LoginPage />;
 }
 export default App;
