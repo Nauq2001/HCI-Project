@@ -1,153 +1,76 @@
 import React, { useState } from "react";
 
-export default function ForgotPasswordPopup({ onClose }) {
-    const [step, setStep] = useState("email");
+const ForgotPasswordPopup = ({ onClose }) => {
     const [email, setEmail] = useState("");
-    const [tempToken, setTempToken] = useState("");
-    const [enteredToken, setEnteredToken] = useState("");
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
 
-    const handleSendEmail = () => {
-        if (email !== "admin@example.com") {
-            alert("Email not found!");
-            return;
-        }
-        const generated = Math.random().toString(36).substring(2, 10).toUpperCase();
-        setTempToken(generated);
-        localStorage.setItem("resetToken", generated);
-        alert("Temporary password sent to email (demo): " + generated);
-        setStep("sent");
-    };
-
-    const handleCreatePassword = (e) => {
+    const handleSubmit = (e) => {
         e.preventDefault();
-        if (password !== confirmPassword) {
-            alert("Passwords do not match!");
-            return;
-        }
-        localStorage.setItem("adminPassword", password);
-        alert("✅ Password successfully changed!");
-        onClose();
+        setIsLoading(true);
+        // Simulate API call
+        setTimeout(() => {
+            alert("Password reset link has been sent to your email");
+            setIsLoading(false);
+            onClose();
+        }, 1000);
     };
 
     return (
-        <div className="fixed inset-0 flex justify-center items-center z-[999]">
-            <div className="relative bg-white rounded-xl p-6 w-[90%] max-w-md text-center shadow-2xl">
-                <button
-                    className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-xl font-bold"
-                    onClick={onClose}
-                    aria-label="Close"
-                >
-                    &times;
-                </button>
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+            {/* Backdrop with blur effect */}
+            <div 
+                className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+                onClick={onClose}
+            ></div>
+            
+            {/* Popup content */}
+            <div className="relative bg-white/90 backdrop-blur-md rounded-[40px] p-8 w-full max-w-md mx-4 shadow-2xl transform transition-all duration-300 animate-fadeIn">
+                <div className="text-center mb-6">
+                    <h2 className="text-3xl md:text-4xl font-black text-black mb-2">Forgot Password</h2>
+                    <p className="text-lg md:text-2xl font-bold text-black opacity-40">
+                        Enter your email to reset your password
+                    </p>
+                </div>
 
-                {step === "email" && (
-                    <>
-                        <h2 className="text-xl font-bold mb-2">Reset password</h2>
-                        <p className="text-sm text-gray-600 mb-4">
-                            Enter your account email to receive a password reset link
-                        </p>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div>
+                        <label className="text-xl md:text-2xl font-black text-black block font-mulish mb-2">
+                            Email
+                        </label>
                         <input
                             type="email"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm mb-4"
-                            placeholder="Email address"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
+                            className="w-full h-10 md:h-12 border border-[#4185e5] rounded-[10px] px-3 py-2 text-base md:text-lg font-inter focus:outline-none focus:border-[#1266de] focus:shadow-md transition-all duration-300 hover:border-[#1266de] hover:scale-[1.02]"
+                            placeholder="example@gmail.com"
                             required
                         />
-                        <button
-                            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-md"
-                            onClick={handleSendEmail}
-                        >
-                            Reset password
-                        </button>
-                        <label className="block text-sm mt-2">
-                            <input type="checkbox" className="mr-2" /> Remember information
-                        </label>
-                    </>
-                )}
+                    </div>
 
-                {step === "sent" && (
-                    <>
-                        <h2 className="text-xl font-bold mb-2">Check your email</h2>
-                        <p className="text-sm text-gray-600 mb-4">
-                            We’ve sent a password reset link to your email.
-                            <br />Use the code to continue.
-                        </p>
-                        <button
-                            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-md"
-                            onClick={() => setStep("new")}
-                        >
-                            Continue
-                        </button>
-                    </>
-                )}
-
-                {step === "new" && (
-                    <>
-                        <h2 className="text-xl font-bold mb-2">Enter temporary password</h2>
-                        <input
-                            type="text"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm mb-4"
-                            placeholder="Enter the code sent to email"
-                            value={enteredToken}
-                            onChange={(e) => setEnteredToken(e.target.value)}
-                            required
-                        />
-                        <button
-                            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-md"
-                            onClick={() => {
-                                if (enteredToken !== localStorage.getItem("resetToken")) {
-                                    alert("Invalid temporary password!");
-                                } else {
-                                    setStep("reset");
-                                }
-                            }}
-                        >
-                            Verify
-                        </button>
-                    </>
-                )}
-
-                {step === "reset" && (
-                    <form onSubmit={handleCreatePassword}>
-                        <h2 className="text-xl font-bold mb-2">Create new password</h2>
-                        <p className="text-sm text-gray-600 mb-4">
-                            Enter your new password below to complete the reset process
-                        </p>
-
-                        <input
-                            type="password"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm mb-2"
-                            placeholder="Password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
-                        <div className="text-xs text-left text-gray-500 mb-2">
-                            Password must contain at least 12 characters
-                        </div>
-
-                        <input
-                            type="password"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm mb-2"
-                            placeholder="Confirm password"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            required
-                        />
-                        <div className="text-xs text-left text-gray-500 mb-2">Passwords must be identical</div>
-
+                    <div className="flex justify-center">
                         <button
                             type="submit"
-                            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-md"
+                            disabled={isLoading}
+                            className={`w-full md:w-64 h-12 md:h-16 bg-[#1266de] rounded-[40px] shadow-lg text-white text-2xl md:text-3xl font-semibold transition-all duration-300
+                                ${isLoading 
+                                    ? 'opacity-75 cursor-not-allowed' 
+                                    : 'hover:bg-[#0f54c4] hover:shadow-xl transform hover:-translate-y-1 hover:scale-105'
+                                }`}
                         >
-                            Reset password
+                            {isLoading ? (
+                                <div className="flex items-center justify-center">
+                                    <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                                    Sending...
+                                </div>
+                            ) : (
+                                'Send Link'
+                            )}
                         </button>
-                    </form>
-                )}
+                    </div>
+                </form>
             </div>
         </div>
     );
-}
+};
+
+export default ForgotPasswordPopup;
