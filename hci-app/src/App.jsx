@@ -17,7 +17,7 @@ export default function App() {
                     collapsed={sidebarCollapsed}
                 />
             </div>
-            <div className="flex-1 flex flex-col overflow-auto">
+            <div className="flex-1 flex flex-col overflow-auto bg-[F4F8FF]">
                 <Header toggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)} activePage={activePage} />
 
                 <div className="p-6">
