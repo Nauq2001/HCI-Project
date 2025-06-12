@@ -67,24 +67,8 @@ export default function AppointmentPage() {
 
     return (
         <div className="flex min-h-screen bg-[#F4F8FF] relative">
-            {/* Sidebar */}
-            <Sidebar />
             {/* Main Content */}
             <div className="flex-1 flex flex-col">
-                {/* Header */}
-                <div className="px-8 pt-6 pb-2 bg-white flex items-center justify-between shadow-sm">
-                    <div className="flex items-center gap-2 text-gray-500 text-sm">
-                        <span className="font-semibold text-black">Dashboard</span>
-                        <span className="mx-2">/</span>
-                        <span className="text-indigo-600 font-semibold">Appointment</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <input type="text" placeholder="Search" className="border rounded-md px-3 py-1 text-sm" />
-                        <span className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">🔔</span>
-                        <span className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">📞</span>
-                        <span className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">👤</span>
-                    </div>
-                </div>
                 {/* Content */}
                 <div className="flex-1 flex gap-6 p-6">
                     {/* Left Main Section */}
