@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { MoreHorizontal, ChevronLeft, ChevronRight, FileText, Heart, Activity } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const MedicalDashboard = () => {
+    const navigate = useNavigate();
     const [currentPage, setCurrentPage] = useState(1);
     const [appointmentPage, setAppointmentPage] = useState(1);
     const [hoveredRow, setHoveredRow] = useState(null);
@@ -80,10 +82,19 @@ const MedicalDashboard = () => {
                     </div>
 
                     {/* Appointment Requests */}
-                    <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/50 hover:shadow-2xl transition-all duration-500 hover:bg-white/90 group">
+                    <div 
+                        className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/50 hover:shadow-2xl transition-all duration-500 hover:bg-white/90 group cursor-pointer"
+                        onClick={() => navigate('/appointment')}
+                    >
                         <div className="flex justify-between items-start mb-4">
                             <h2 className="text-xl font-semibold text-gray-800 group-hover:text-purple-600 transition-colors duration-300">Appointment Request</h2>
-                            <button className="text-gray-400 hover:text-gray-600 hover:rotate-90 transition-all duration-300">
+                            <button 
+                                className="text-gray-400 hover:text-gray-600 hover:rotate-90 transition-all duration-300"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    navigate('/appointment');
+                                }}
+                            >
                                 <MoreHorizontal size={20} />
                             </button>
                         </div>
@@ -103,15 +114,31 @@ const MedicalDashboard = () => {
                                         index % 2 === 0 ? 'animate-slide-in-left' : 'animate-slide-in-right'
                                     }`}
                                     style={{ animationDelay: `${index * 100}ms` }}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        navigate('/appointment');
+                                    }}
                                 >
                                     <span className="text-sm text-gray-800 font-medium">{appointment.name}</span>
                                     <span className="text-sm text-gray-600">{appointment.date}</span>
                                     <span className="text-sm text-gray-600">{appointment.time}</span>
                                     <div className="flex space-x-2">
-                                        <button className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-green-300 hover:bg-green-600">
+                                        <button 
+                                            className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-green-300 hover:bg-green-600"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                // Handle approve
+                                            }}
+                                        >
                                             ✓
                                         </button>
-                                        <button className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-red-300">
+                                        <button 
+                                            className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-red-300"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                // Handle reject
+                                            }}
+                                        >
                                             ✕
                                         </button>
                                     </div>
@@ -121,14 +148,46 @@ const MedicalDashboard = () => {
 
                         {/* Pagination */}
                         <div className="flex justify-center items-center space-x-2 mt-4 text-sm">
-                            <button className="text-gray-400">«</button>
-                            <button className="text-gray-400">‹</button>
+                            <button 
+                                className="text-gray-400 hover:text-blue-600 transition-all duration-300"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    // Handle pagination
+                                }}
+                            >
+                                «
+                            </button>
+                            <button 
+                                className="text-gray-400 hover:text-blue-600 transition-all duration-300"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    // Handle pagination
+                                }}
+                            >
+                                ‹
+                            </button>
                             <span className="px-2 py-1 bg-blue-500 text-white rounded">1</span>
                             <span className="px-2 py-1">2</span>
                             <span className="px-2 py-1">...</span>
                             <span className="px-2 py-1">8</span>
-                            <button className="text-gray-400">›</button>
-                            <button className="text-gray-400">»</button>
+                            <button 
+                                className="text-gray-400 hover:text-blue-600 transition-all duration-300"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    // Handle pagination
+                                }}
+                            >
+                                ›
+                            </button>
+                            <button 
+                                className="text-gray-400 hover:text-blue-600 transition-all duration-300"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    // Handle pagination
+                                }}
+                            >
+                                »
+                            </button>
                         </div>
                     </div>
                 </div>

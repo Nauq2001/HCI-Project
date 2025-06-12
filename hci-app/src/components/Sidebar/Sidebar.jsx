@@ -4,15 +4,23 @@ import { AiOutlineBars } from "react-icons/ai";
 import { BsPeople } from "react-icons/bs";
 import { RiMedicineBottleLine } from "react-icons/ri";
 import { LiaFacebookMessenger } from "react-icons/lia";
+import { useNavigate } from 'react-router-dom';
 
 function Sidebar({ activePage, setActivePage, collapsed }) {
+    const navigate = useNavigate();
+    
     const buttons = [
-        { label: 'Overview', icon: <FaRegClock className="w-6 h-6 text-black" /> },
-        { label: 'Appointment', icon: <AiOutlineBars className="w-6 h-6 text-black" /> },
-        { label: 'Patients', icon: <BsPeople className="w-6 h-6 text-black" /> },
-        { label: 'Medicine', icon: <RiMedicineBottleLine className="w-6 h-6 text-black" /> },
-        { label: 'Messengers', icon: <LiaFacebookMessenger className="w-6 h-6 text-black" /> }
+        { label: 'Overview', icon: <FaRegClock className="w-6 h-6 text-black" />, path: '/overview' },
+        { label: 'Appointment', icon: <AiOutlineBars className="w-6 h-6 text-black" />, path: '/appointment' },
+        { label: 'Patients', icon: <BsPeople className="w-6 h-6 text-black" />, path: '/patients' },
+        { label: 'Medicine', icon: <RiMedicineBottleLine className="w-6 h-6 text-black" />, path: '/medicine' },
+        { label: 'Messengers', icon: <LiaFacebookMessenger className="w-6 h-6 text-black" />, path: '/messengers' }
     ];
+
+    const handleNavigation = (btn) => {
+        setActivePage(btn.label);
+        navigate(btn.path);
+    };
 
     return (
         <div className="h-full bg-[#F4F8FF] flex flex-col items-center p-3 gap-2">
@@ -28,7 +36,7 @@ function Sidebar({ activePage, setActivePage, collapsed }) {
             {buttons.map((btn, i) => (
                 <div
                     key={i}
-                    onClick={() => setActivePage(btn.label)}
+                    onClick={() => handleNavigation(btn)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer
                         transition-all duration-300 ${activePage === btn.label
                         ? 'bg-[#7FD9F7] scale-[1.03]'
