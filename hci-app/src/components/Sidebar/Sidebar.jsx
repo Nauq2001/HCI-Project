@@ -12,7 +12,7 @@ function Sidebar({ activePage, setActivePage, collapsed }) {
     const buttons = [
         { label: 'Overview', icon: <FaRegClock className="w-6 h-6 text-black" />, path: '/overview' },
         { label: 'Appointment', icon: <AiOutlineBars className="w-6 h-6 text-black" />, path: '/appointment' },
-        { label: 'Patients', icon: <BsPeople className="w-6 h-6 text-black" />, path: '/patients' },
+        { label: 'Patients', icon: <BsPeople className="w-6 h-6 text-black" />, path: '/my-patient' },
         { label: 'Medicine', icon: <RiMedicineBottleLine className="w-6 h-6 text-black" />, path: '/medicine' },
         { label: 'Messengers', icon: <LiaFacebookMessenger className="w-6 h-6 text-black" />, path: '/messengers' }
     ];
