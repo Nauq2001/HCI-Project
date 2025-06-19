@@ -9,7 +9,7 @@ export default function Header({ toggleSidebar, activePage }) {
     const [showHelpCenter, setShowHelpCenter] = useState(false);
     const userMenuRef = useRef(null);
 
-    // Đóng menu khi click bên ngoài
+    // Close user menu and help center when clicking outside
     useEffect(() => {
         function handleClickOutside(event) {
             if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
