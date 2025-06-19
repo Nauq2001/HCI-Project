@@ -83,17 +83,13 @@ const MedicalDashboard = () => {
 
                     {/* Appointment Requests */}
                     <div 
-                        className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/50 hover:shadow-2xl transition-all duration-500 hover:bg-white/90 group cursor-pointer"
-                        onClick={() => navigate('/appointment')}
+                        className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/50 hover:shadow-2xl transition-all duration-500 hover:bg-white/90 group"
                     >
                         <div className="flex justify-between items-start mb-4">
                             <h2 className="text-xl font-semibold text-gray-800 group-hover:text-purple-600 transition-colors duration-300">Appointment Request</h2>
                             <button 
                                 className="text-gray-400 hover:text-gray-600 hover:rotate-90 transition-all duration-300"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    navigate('/appointment');
-                                }}
+                                onClick={() => navigate('/appointment')}
                             >
                                 <MoreHorizontal size={20} />
                             </button>
@@ -114,10 +110,6 @@ const MedicalDashboard = () => {
                                         index % 2 === 0 ? 'animate-slide-in-left' : 'animate-slide-in-right'
                                     }`}
                                     style={{ animationDelay: `${index * 100}ms` }}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        navigate('/appointment');
-                                    }}
                                 >
                                     <span className="text-sm text-gray-800 font-medium">{appointment.name}</span>
                                     <span className="text-sm text-gray-600">{appointment.date}</span>
