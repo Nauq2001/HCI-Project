@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { MoreHorizontal, ChevronLeft, ChevronRight, FileText, Heart, Activity, Upload, Download, Edit, Trash2, Plus, X, Eye, Save } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 // Note Modal Component - moved outside to prevent re-creation
 const NoteModal = ({
@@ -208,6 +209,16 @@ const MedicalDashboard = () => {
 
     const [notes, setNotes] = useState({});
 
+    const navigate = useNavigate();
+
+    const [appointmentRequests, setAppointmentRequests] = useState([
+        { name: "Capucino assassino", date: "01.01.2025", time: "14:00", approved: true },
+        { name: "Tung Tung Sahur", date: "03.01.2025", time: "11:00", approved: false },
+        { name: "Lurii Larila", date: "05.03.2026", time: "12:00", approved: true },
+        { name: "Tralalelo Tralala", date: "04.07.2025", time: "15:00", approved: false },
+        { name: "Panettone Stallone", date: "30.11.2025", time: "15:45", approved: true }
+    ]);
+
     useEffect(() => {
         setIsLoaded(true);
         const interval = setInterval(() => {
@@ -221,14 +232,6 @@ const MedicalDashboard = () => {
         setTimeout(() => clearInterval(interval), 800);
         return () => clearInterval(interval);
     }, []);
-
-    const appointmentRequests = [
-        { name: "Capucino assassino", date: "01.01.2025", time: "14:00", approved: true },
-        { name: "Tung Tung Sahur", date: "03.01.2025", time: "11:00", approved: false },
-        { name: "Lurii Larila", date: "05.03.2026", time: "12:00", approved: true },
-        { name: "Tralalelo Tralala", date: "04.07.2025", time: "15:00", approved: false },
-        { name: "Panettone Stallone", date: "30.11.2025", time: "15:45", approved: true }
-    ];
 
     const todayPatients = [
         { name: "Hieu Thu 2", status: "Pending", dob: "12.01.1999", startDate: "01.01.2025", id: "123SDASDAD", note: "📋" },
@@ -386,7 +389,9 @@ const MedicalDashboard = () => {
         </div>
     );
 
-    // Note Modal Component - moved outside to prevent re-creation
+    const handleRemoveAppointmentRequest = (index) => {
+        setAppointmentRequests(prev => prev.filter((_, i) => i !== index));
+    };
 
     return (
         <div className="min-h-screen bg-gradient-to-br bg-[F4F8FF] p-6">
@@ -443,10 +448,22 @@ const MedicalDashboard = () => {
                                     <span className="text-sm text-gray-600">{appointment.date}</span>
                                     <span className="text-sm text-gray-600">{appointment.time}</span>
                                     <div className="flex space-x-2">
-                                        <button className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-green-300 hover:bg-green-600">
+                                        <button className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-green-300 hover:bg-green-600"
+                                            onClick={() => {
+                                                navigate('/appointment', {
+                                                    state: {
+                                                        date: appointment.date,
+                                                        time: appointment.time,
+                                                        name: appointment.name
+                                                    }
+                                                });
+                                            }}
+                                        >
                                             ✓
                                         </button>
-                                        <button className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-red-300">
+                                        <button className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-red-300"
+                                            onClick={() => handleRemoveAppointmentRequest(index)}
+                                        >
                                             ✕
                                         </button>
                                     </div>

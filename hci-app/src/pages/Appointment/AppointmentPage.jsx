@@ -1,5 +1,6 @@
 import React, { useState, useEffect, memo } from "react";
 import { Calendar, Clock, Plus, X, ChevronLeft, ChevronRight, CheckCircle2, AlertCircle, Clock4, User, FileText, Sparkles } from "lucide-react";
+import { useLocation } from 'react-router-dom';
 
 // Sample patient names and conditions for generating random tasks
 const samplePatients = [
@@ -178,7 +179,8 @@ const AddTaskModal = memo(({ onClose, onSubmit, selectedDate }) => {
     );
 });
 
-export default function AppointmentPage() {
+export default function AppointmentPage({ setActivePage }) {
+    const location = useLocation();
     // Store both generated and user-added tasks by date
     const [tasksByDate, setTasksByDate] = useState({});
     const [timelineData, setTimelineData] = useState([]);
@@ -191,6 +193,13 @@ export default function AppointmentPage() {
 
     // Helper to get date string (YYYY-MM-DD)
     const getDateString = (date) => date.toISOString().split('T')[0];
+
+    // Parse date from DD.MM.YYYY or similar
+    const parseDateString = (str) => {
+        if (!str) return new Date();
+        const [day, month, year] = str.split(/[./-]/);
+        return new Date(`${year}-${month}-${day}`);
+    };
 
     // Generate and save tasks for a specific date if not already generated
     const getOrGenerateTasksForDate = (date) => {
@@ -222,6 +231,57 @@ export default function AppointmentPage() {
         const tasks = getOrGenerateTasksForDate(selectedDate);
         setTimelineData(tasks);
     }, [selectedDate]);
+
+    // On mount, check for navigation state
+    useEffect(() => {
+        if (location.state && location.state.date && location.state.time) {
+            if (setActivePage) setActivePage('Appointment');
+            const navDate = parseDateString(location.state.date);
+            setCurrentDate(navDate);
+            setSelectedDate(navDate);
+            // Wait for timelineData to update, then select or create the task
+            setTimeout(() => {
+                setTasksByDate(prev => {
+                    const dateStr = getDateString(navDate);
+                    // Always generate base tasks for the date if not present
+                    let baseTasks = prev[dateStr] && prev[dateStr].some(t => t.isGenerated)
+                        ? prev[dateStr].filter(t => t.isGenerated)
+                        : generateTasksForDate(navDate).map(task => ({ ...task, isGenerated: true }));
+                    // Check if the patient task exists
+                    let patientTask = prev[dateStr]?.find(
+                        t => t.time.replace(/\s/g, '') === formatTime(location.state.time).replace(/\s/g, '') && t.patientName === location.state.name
+                    );
+                    let allTasks = [...baseTasks];
+                    if (!patientTask) {
+                        patientTask = {
+                            time: formatTime(location.state.time),
+                            status: "pending",
+                            title: `Appointment for ${location.state.name}`,
+                            description: `Appointment for ${location.state.name} on ${navDate.toLocaleDateString()} at ${formatTime(location.state.time)}`,
+                            isUserAdded: true,
+                            patientName: location.state.name
+                        };
+                        allTasks.push(patientTask);
+                    } else {
+                        allTasks.push(patientTask);
+                    }
+                    // Remove duplicates by time+patientName
+                    allTasks = allTasks.filter((task, idx, arr) =>
+                        arr.findIndex(t => t.time === task.time && t.patientName === task.patientName) === idx
+                    );
+                    allTasks = allTasks.sort((a, b) => {
+                        const timeA = new Date(`01/01/2024 ${a.time}`);
+                        const timeB = new Date(`01/01/2024 ${b.time}`);
+                        return timeA - timeB;
+                    });
+                    setTimelineData(allTasks);
+                    setSelectedTask(patientTask);
+                    return { ...prev, [dateStr]: allTasks };
+                });
+            }, 100);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleMarkComplete = (taskToUpdate) => {
         const dateStr = getDateString(selectedDate);

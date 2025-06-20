@@ -82,7 +82,7 @@ export default function App() {
                     element={
                         isLoggedIn ? (
                             <MainLayout>
-                                <AppointmentPage />
+                                <AppointmentPage setActivePage={setActivePage} />
                             </MainLayout>
                         ) : (
                             <Navigate to="/login" replace />
