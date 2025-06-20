@@ -15,12 +15,12 @@ const MedicinePage = () => {
   const [template, setTemplate] = useState('simple');
 
   const [patientInfo, setPatientInfo] = useState({
-    name: 'Patient Name',
-    dob: '1980-01-01',
-    age: '44',
-    idNumber: '12345678',
-    gender: 'Male',
-    medicalCondition: 'Cancer'
+    name: '',
+    dob: '',
+    age: '',
+    idNumber: '',
+    gender: '',
+    medicalCondition: ''
   });
 
   const medicines = [
@@ -33,7 +33,8 @@ const MedicinePage = () => {
     'Furosemide 40mg', 'Pantoprazole 40mg', 'Montelukast 10mg', 'Alprazolam 0.5mg',
     'Trazodone 50mg', 'Prednisone 5mg', 'Methotrexate 15mg', 'Cyclobenzaprine 10mg',
     'Tramadol 50mg', 'Oxycodone/APAP 5/325mg', 'Insulin Glargine', 'Insulin Aspart',
-    'Enalapril 5mg', 'Rosuvastatin 10mg', 'Levocetirizine 5mg', 'Clopidogrel 75mg'
+    'Enalapril 5mg', 'Rosuvastatin 10mg', 'Levocetirizine 5mg', 'Clopidogrel 75mg',
+    'Fentanyl 10mg'
   ];
 
   useEffect(() => { setIsLoaded(true); }, []);
@@ -136,7 +137,7 @@ const MedicinePage = () => {
                   className="px-3 py-2 border rounded-lg focus:ring transition duration-200 ease-in-out focus:scale-105"
               />
             </div>
-            <div className="overflow-auto flex-1 space-y-2">
+            <div className="overflow-y-auto" style={{ maxHeight: '475px' }}>
               {filteredMedicines.map((med, idx) => (
                   <div key={med} className="flex justify-between items-center p-2 bg-gray-50 rounded hover:bg-gray-100 transition-transform transform hover:scale-102 animate-slide-in-left" style={{ animationDelay: `${idx*50}ms` }}>
                     <span className="transition-colors hover:text-blue-600">{idx+1}. {med}</span>
@@ -156,24 +157,56 @@ const MedicinePage = () => {
             <div className="bg-white rounded-lg shadow-lg p-6 transition-shadow hover:shadow-2xl animate-fade-in-up" style={{ animationDelay:'200ms' }}>
               <h2 className="text-xl font-semibold mb-4 transition-colors hover:text-purple-600">Patient Information</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {['name','dob','idNumber','gender'].map((f,i) => (
-                    <div key={f} className="flex flex-col transition-opacity hover:opacity-90 animate-slide-in-right" style={{ animationDelay:`${200+i*50}ms` }}>
-                      <label className="mb-1 capitalize">{f==='dob'?'Date of Birth':f==='idNumber'?'ID Number':f}</label>
-                      {f==='dob'?<input type="date" value={patientInfo.dob} onChange={handlePatientChange('dob')} className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105"/>:f==='gender'?<select value={patientInfo.gender} onChange={handlePatientChange('gender')} className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105"><option>Male</option><option>Female</option><option>Other</option></select>:<input type="text" value={patientInfo[f]} onChange={handlePatientChange(f)} className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105"/>}
-                    </div>
+                {[
+                  { key: 'name', label: 'Name', type: 'text', placeholder: 'Enter patient name...' },
+                  { key: 'dob', label: 'Date of Birth', type: 'date' },
+                  { key: 'idNumber', label: 'ID Number', type: 'text', placeholder: 'Enter ID number...' },
+                  { key: 'gender', label: 'Gender', type: 'select' },
+                  { key: 'medicalCondition', label: 'Medical Condition', type: 'text', placeholder: 'Enter medical condition...' },
+                  { key: 'age', label: 'Age', type: 'text', placeholder: 'Enter age...' }
+                ].map((field, i) => (
+                  <div key={field.key} className="flex flex-col transition-opacity hover:opacity-90 animate-slide-in-right" style={{ animationDelay:`${200+i*50}ms` }}>
+                    <label className="mb-1">{field.label}</label>
+                    {field.type === 'date' ? (
+                      <input
+                        type="date"
+                        value={patientInfo.dob}
+                        onChange={handlePatientChange('dob')}
+                        className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105 placeholder:opacity-50"
+                      />
+                    ) : field.type === 'select' ? (
+                      <select
+                        value={patientInfo.gender}
+                        onChange={handlePatientChange('gender')}
+                        className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105"
+                      >
+                        <option value="">Select gender...</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={patientInfo[field.key]}
+                        onChange={handlePatientChange(field.key)}
+                        placeholder={field.placeholder}
+                        className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105 placeholder:opacity-50"
+                      />
+                    )}
+                  </div>
                 ))}
-                <div className="flex flex-col transition-opacity hover:opacity-90 animate-slide-in-right" style={{ animationDelay:'400ms' }}><label className="mb-1">Medical Condition</label><input type="text" value={patientInfo.medicalCondition} onChange={handlePatientChange('medicalCondition')} className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105"/></div>
-                <div className="flex flex-col transition-opacity hover:opacity-90 animate-slide-in-right" style={{ animationDelay:'450ms' }}><label className="mb-1">Age</label><input readOnly type="text" value={patientInfo.age} className="px-3 py-2 bg-gray-100 border rounded"/></div>
               </div>
             </div>
-
+            {/* Add Medical Condition input (editable) */}
+            {/* Add Age input (editable) */}
             <div className="bg-white rounded-lg shadow-lg p-6 flex flex-col transition-transform transform hover:-translate-y-1 animate-fade-in-up" style={{ animationDelay:'600ms' }}>
               <h2 className="text-xl font-semibold mb-4">Prescription</h2>
               <div className="flex-1 overflow-auto space-y-2 mb-4 max-h-40">
                 {Object.entries(selectedMedicines).filter(([_,q])=>q>0).map(([m,q],i)=>(
-                    <div key={m} className="flex justify-between p-2 bg-gray-50 rounded transition-colors hover:bg-blue-50 animate-slide-in-left" style={{ animationDelay:`${600+i*50}ms` }}>
-                      <span>{i+1}. {m}</span><span className="font-medium">x{q}</span>
-                    </div>
+                  <div key={m} className="flex justify-between p-2 bg-gray-50 rounded transition-colors hover:bg-blue-50 animate-slide-in-left" style={{ animationDelay:`${600+i*50}ms` }}>
+                    <span>{i+1}. {m}</span><span className="font-medium">x{q}</span>
+                  </div>
                 ))}
               </div>
               <textarea value={prescriptionNotes} onChange={e=>setPrescriptionNotes(e.target.value)} rows={3} placeholder="Add notes..." className="px-3 py-2 border rounded mb-4 transition-shadow focus:shadow-inner animate-slide-in-right" style={{ animationDelay:'800ms' }}/>
