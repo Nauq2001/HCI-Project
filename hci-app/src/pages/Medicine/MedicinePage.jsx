@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
+import { Search, Download, User, Calendar, FileText, Pill, Plus, Minus, Eye, Settings, Sparkles, Heart, Activity } from 'lucide-react';
 import jsPDF from 'jspdf';
 
 const TEMPLATES = {
-  simple: 'Simple Receipt',
-  grocery: 'Grocery Style',
-  professional: 'Professional Invoice'
+  simple: { name: 'Simple Receipt', icon: '📄', color: 'from-blue-400 to-blue-500' },
+  grocery: { name: 'Grocery Style', icon: '🛒', color: 'from-green-400 to-green-500' },
+  professional: { name: 'Professional Invoice', icon: '🏢', color: 'from-purple-400 to-purple-500' }
 };
 
 const MedicinePage = () => {
@@ -13,6 +14,7 @@ const MedicinePage = () => {
   const [prescriptionNotes, setPrescriptionNotes] = useState('');
   const [isLoaded, setIsLoaded] = useState(false);
   const [template, setTemplate] = useState('simple');
+  const [showPreview, setShowPreview] = useState(false);
 
   const [patientInfo, setPatientInfo] = useState({
     name: 'Patient Name',
@@ -24,31 +26,47 @@ const MedicinePage = () => {
   });
 
   const medicines = [
-    'Acetaminophen 500mg', 'Ibuprofen 200mg', 'Amoxicillin 500mg', 'Aspirin 81mg',
-    'Metformin 500mg', 'Lisinopril 10mg', 'Atorvastatin 20mg', 'Omeprazole 20mg',
-    'Levothyroxine 50mcg', 'Simvastatin 20mg', 'Amlodipine 5mg', 'Metoprolol 50mg',
-    'Losartan 50mg', 'Prednisone 10mg', 'Gabapentin 300mg', 'Sertraline 50mg',
-    'Zolpidem 10mg', 'Azithromycin 250mg', 'Ciprofloxacin 500mg', 'Clindamycin 300mg',
-    'Doxycycline 100mg', 'Fluoxetine 20mg', 'Warfarin 5mg', 'Hydrochlorothiazide 25mg',
-    'Furosemide 40mg', 'Pantoprazole 40mg', 'Montelukast 10mg', 'Alprazolam 0.5mg',
-    'Trazodone 50mg', 'Prednisone 5mg', 'Methotrexate 15mg', 'Cyclobenzaprine 10mg',
-    'Tramadol 50mg', 'Oxycodone/APAP 5/325mg', 'Insulin Glargine', 'Insulin Aspart',
-    'Enalapril 5mg', 'Rosuvastatin 10mg', 'Levocetirizine 5mg', 'Clopidogrel 75mg'
+    { name: 'Acetaminophen 500mg', category: 'Pain Relief', price: 12.50 },
+    { name: 'Ibuprofen 200mg', category: 'Pain Relief', price: 8.75 },
+    { name: 'Amoxicillin 500mg', category: 'Antibiotic', price: 15.30 },
+    { name: 'Aspirin 81mg', category: 'Pain Relief', price: 6.20 },
+    { name: 'Metformin 500mg', category: 'Diabetes', price: 22.40 },
+    { name: 'Lisinopril 10mg', category: 'Blood Pressure', price: 18.90 },
+    { name: 'Atorvastatin 20mg', category: 'Cholesterol', price: 25.60 },
+    { name: 'Omeprazole 20mg', category: 'Stomach', price: 14.80 },
+    { name: 'Levothyroxine 50mcg', category: 'Thyroid', price: 20.30 },
+    { name: 'Simvastatin 20mg', category: 'Cholesterol', price: 23.70 },
+    { name: 'Amlodipine 5mg', category: 'Blood Pressure', price: 16.45 },
+    { name: 'Metoprolol 50mg', category: 'Heart', price: 19.20 },
+    { name: 'Losartan 50mg', category: 'Blood Pressure', price: 21.80 },
+    { name: 'Prednisone 10mg', category: 'Anti-inflammatory', price: 11.90 },
+    { name: 'Gabapentin 300mg', category: 'Nerve Pain', price: 28.50 },
+    { name: 'Sertraline 50mg', category: 'Antidepressant', price: 24.30 },
+    { name: 'Zolpidem 10mg', category: 'Sleep Aid', price: 17.60 },
+    { name: 'Azithromycin 250mg', category: 'Antibiotic', price: 32.40 },
+    { name: 'Ciprofloxacin 500mg', category: 'Antibiotic', price: 26.70 },
+    { name: 'Clindamycin 300mg', category: 'Antibiotic', price: 29.80 }
   ];
 
-  useEffect(() => { setIsLoaded(true); }, []);
+  useEffect(() => {
+    setTimeout(() => setIsLoaded(true), 100);
+  }, []);
+
   const filteredMedicines = medicines.filter(med =>
-      med.toLowerCase().includes(searchQuery.toLowerCase())
+      med.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      med.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleQuantityChange = (medicine, event) => {
-    const qty = parseInt(event.target.value, 10);
+  const handleQuantityChange = (medicine, change) => {
     setSelectedMedicines(prev => {
-      if (qty === 0) {
-        const { [medicine]: _, ...rest } = prev;
+      const currentQty = prev[medicine.name] || 0;
+      const newQty = Math.max(0, currentQty + change);
+
+      if (newQty === 0) {
+        const { [medicine.name]: _, ...rest } = prev;
         return rest;
       }
-      return { ...prev, [medicine]: qty };
+      return { ...prev, [medicine.name]: newQty };
     });
   };
 
@@ -62,137 +80,458 @@ const MedicinePage = () => {
     }
   };
 
+  const getTotalCost = () => {
+    return Object.entries(selectedMedicines).reduce((total, [medName, qty]) => {
+      const medicine = medicines.find(m => m.name === medName);
+      return total + (medicine ? medicine.price * qty : 0);
+    }, 0);
+  };
+
+  const getCategoryIcon = (category) => {
+    const icons = {
+      'Pain Relief': '💊',
+      'Antibiotic': '🦠',
+      'Diabetes': '🩸',
+      'Blood Pressure': '❤️',
+      'Cholesterol': '🧬',
+      'Stomach': '🫁',
+      'Thyroid': '🔬',
+      'Heart': '💗',
+      'Anti-inflammatory': '🌿',
+      'Nerve Pain': '⚡',
+      'Antidepressant': '🧠',
+      'Sleep Aid': '😴'
+    };
+    return icons[category] || '💊';
+  };
+
   const handleExport = () => {
     const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: [80, 300] });
-    let y = 5;
+    let y = 10;
+
+    // Header
     doc.setFontSize(template === 'professional' ? 16 : 14);
-    doc.text(TEMPLATES[template], 40, y, { align: 'center' }); y += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text(TEMPLATES[template].name, 40, y, { align: 'center' });
+    y += 10;
 
     if (template === 'grocery') {
       doc.setFontSize(10);
+      doc.setFont(undefined, 'normal');
       doc.text('Store: PharmaPlus', 10, y); y += 5;
-      doc.text('Tel: 123-456-7890', 10, y); y += 6;
-      doc.text('------------------------------', 10, y); y += 6;
+      doc.text('Tel: 123-456-7890', 10, y); y += 5;
+      doc.text('Date: ' + new Date().toLocaleDateString(), 10, y); y += 6;
+      doc.text('================================', 10, y); y += 6;
     }
 
-    doc.setFontSize(10);
-    ['name','dob','age','idNumber','gender','medicalCondition'].forEach(field => {
-      const label = field === 'dob' ? 'DOB' : field.charAt(0).toUpperCase() + field.slice(1);
-      doc.text(`${label}: ${patientInfo[field]}`, 10, y); y += 5;
-    }); y += 4;
-
+    // Patient Info
     doc.setFontSize(12);
-    doc.text('Medicines:', 10, y); y += 6;
+    doc.setFont(undefined, 'bold');
+    doc.text('PATIENT INFORMATION', 10, y); y += 6;
     doc.setFontSize(10);
-    Object.entries(selectedMedicines).forEach(([med,qty], idx) => {
+    doc.setFont(undefined, 'normal');
+
+    const patientFields = [
+      { key: 'name', label: 'Name' },
+      { key: 'dob', label: 'DOB' },
+      { key: 'age', label: 'Age' },
+      { key: 'idNumber', label: 'ID' },
+      { key: 'gender', label: 'Gender' },
+      { key: 'medicalCondition', label: 'Condition' }
+    ];
+
+    patientFields.forEach(field => {
+      doc.text(`${field.label}: ${patientInfo[field.key]}`, 10, y);
+      y += 4;
+    });
+    y += 4;
+
+    // Medicines
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'bold');
+    doc.text('PRESCRIBED MEDICINES', 10, y); y += 6;
+    doc.setFontSize(10);
+    doc.setFont(undefined, 'normal');
+
+    let totalCost = 0;
+    Object.entries(selectedMedicines).forEach(([medName, qty], idx) => {
+      const medicine = medicines.find(m => m.name === medName);
+      const cost = medicine ? medicine.price * qty : 0;
+      totalCost += cost;
+
       if (template === 'grocery') {
-        doc.text(med, 10, y);
-        doc.text(qty.toString(), 70, y, { align: 'right' });
+        doc.text(`${idx + 1}. ${medName}`, 10, y);
+        doc.text(`x${qty}`, 50, y);
+        doc.text(`€${cost.toFixed(2)}`, 70, y, { align: 'right' });
       } else {
-        doc.text(`${idx+1}. ${med} x${qty}`, 10, y);
+        doc.text(`${idx + 1}. ${medName} x${qty}`, 10, y);
+        if (template === 'professional') {
+          doc.text(`€${cost.toFixed(2)}`, 70, y, { align: 'right' });
+        }
       }
       y += 5;
     });
 
+    // Total
+    if (template === 'grocery' || template === 'professional') {
+      y += 3;
+      doc.text('--------------------------------', 10, y); y += 4;
+      doc.setFont(undefined, 'bold');
+      doc.text(`TOTAL: €${totalCost.toFixed(2)}`, 70, y, { align: 'right' }); y += 6;
+      doc.setFont(undefined, 'normal');
+    }
+
+    // Notes
     if (prescriptionNotes) {
       y += 4;
       doc.setFontSize(12);
-      doc.text('Notes:', 10, y); y += 6;
+      doc.setFont(undefined, 'bold');
+      doc.text('NOTES:', 10, y); y += 6;
       doc.setFontSize(10);
-      const lines = doc.splitTextToSize(prescriptionNotes, template === 'grocery' ? 60 : 70);
+      doc.setFont(undefined, 'normal');
+      const lines = doc.splitTextToSize(prescriptionNotes, 70);
       doc.text(lines, 10, y);
+      y += lines.length * 4;
     }
 
+    // Footer
     if (template === 'professional') {
       y += 8;
       doc.setFontSize(8);
-      doc.text('Thank you for choosing our clinic.', 10, y);
+      doc.text('Thank you for choosing our clinic.', 40, y, { align: 'center' }); y += 4;
+      doc.text('Follow dosage instructions carefully.', 40, y, { align: 'center' });
     }
 
-    doc.save(`${patientInfo.name.replace(/\s+/g,'_')}_${template}.pdf`);
+    doc.save(`${patientInfo.name.replace(/\s+/g,'_')}_prescription_${template}.pdf`);
   };
 
+  const selectedCount = Object.values(selectedMedicines).reduce((sum, qty) => sum + qty, 0);
+
   return (
-      <div className="min-h-screen bg-[F4F8FF] p-6">
-        <div className="flex space-x-4 mb-4">
-          <label className="font-semibold">Template:</label>
-          <select value={template} onChange={e => setTemplate(e.target.value)} className="px-2 py-1 border rounded">
-            {Object.entries(TEMPLATES).map(([key,label]) => (
-                <option key={key} value={key}>{label}</option>
-            ))}
-          </select>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 relative overflow-hidden">
+        {/* Animated background elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-4 -left-4 w-72 h-72 bg-gradient-to-r from-blue-300/20 to-purple-300/20 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute -bottom-4 -right-4 w-96 h-96 bg-gradient-to-r from-pink-300/20 to-orange-300/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+          <div className="absolute top-1/2 left-1/4 w-48 h-48 bg-gradient-to-r from-green-300/15 to-blue-300/15 rounded-full blur-3xl animate-pulse delay-500"></div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Medicine List */}
-          <section className={`bg-white rounded-lg shadow-lg p-6 flex flex-col transition-opacity animate-fade-in-up ${isLoaded?'opacity-100':'opacity-0'}`}>
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-semibold transition-colors hover:text-blue-600">Medicine List</h2>
-              <input
-                  type="text"
-                  placeholder="Search medicines..."
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="px-3 py-2 border rounded-lg focus:ring transition duration-200 ease-in-out focus:scale-105"
-              />
-            </div>
-            <div className="overflow-auto flex-1 space-y-2">
-              {filteredMedicines.map((med, idx) => (
-                  <div key={med} className="flex justify-between items-center p-2 bg-gray-50 rounded hover:bg-gray-100 transition-transform transform hover:scale-102 animate-slide-in-left" style={{ animationDelay: `${idx*50}ms` }}>
-                    <span className="transition-colors hover:text-blue-600">{idx+1}. {med}</span>
-                    <select
-                        value={selectedMedicines[med]||0}
-                        onChange={e => handleQuantityChange(med, e)}
-                        className="px-2 py-1 border rounded transition duration-150 ease-in-out focus:scale-105"
-                    >{Array.from({ length: 11 }, (_, i) => <option key={i} value={i}>{i}</option>)}</select>
+        <div className="relative z-10 p-6">
+          {/* Header */}
+          <div className={`mb-8 transition-all duration-1000 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-8'}`}>
+            <div className="bg-white/40 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/20">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent flex items-center gap-3">
+                    <Pill className="w-8 h-8 text-purple-500" />
+                    Medicine Prescription
+                  </h1>
+                  <p className="text-gray-600 mt-2">Create and manage patient prescriptions</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="text-center">
+                    <p className="text-sm text-gray-500">Selected Medicines</p>
+                    <p className="text-2xl font-bold text-purple-600">{selectedCount}</p>
                   </div>
-              ))}
-              {filteredMedicines.length===0 && <p className="text-gray-500">No medicines found.</p>}
+                  <div className="text-center">
+                    <p className="text-sm text-gray-500">Total Cost</p>
+                    <p className="text-2xl font-bold text-green-600">€{getTotalCost().toFixed(2)}</p>
+                  </div>
+                </div>
+              </div>
             </div>
-          </section>
+          </div>
 
-          {/* Patient Info & Prescription */}
-          <section className="space-y-6">
-            <div className="bg-white rounded-lg shadow-lg p-6 transition-shadow hover:shadow-2xl animate-fade-in-up" style={{ animationDelay:'200ms' }}>
-              <h2 className="text-xl font-semibold mb-4 transition-colors hover:text-purple-600">Patient Information</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {['name','dob','idNumber','gender'].map((f,i) => (
-                    <div key={f} className="flex flex-col transition-opacity hover:opacity-90 animate-slide-in-right" style={{ animationDelay:`${200+i*50}ms` }}>
-                      <label className="mb-1 capitalize">{f==='dob'?'Date of Birth':f==='idNumber'?'ID Number':f}</label>
-                      {f==='dob'?<input type="date" value={patientInfo.dob} onChange={handlePatientChange('dob')} className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105"/>:f==='gender'?<select value={patientInfo.gender} onChange={handlePatientChange('gender')} className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105"><option>Male</option><option>Female</option><option>Other</option></select>:<input type="text" value={patientInfo[f]} onChange={handlePatientChange(f)} className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105"/>}
+          {/* Template Selection */}
+          <div className={`mb-6 transition-all duration-1000 delay-200 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+            <div className="bg-white/40 backdrop-blur-xl rounded-2xl p-4 shadow-lg border border-white/20">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-gray-600" />
+                  <label className="font-semibold text-gray-700">PDF Template:</label>
+                </div>
+                <div className="flex gap-3">
+                  {Object.entries(TEMPLATES).map(([key, template]) => (
+                      <button
+                          key={key}
+                          onClick={() => setTemplate(key)}
+                          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-300 hover:scale-105 ${
+                              template === key
+                                  ? `bg-gradient-to-r ${template.color} text-white shadow-lg`
+                                  : 'bg-white/50 text-gray-700 hover:bg-white/70'
+                          }`}
+                      >
+                        <span className="text-lg">{template.icon}</span>
+                        <span className="font-medium">{template.name}</span>
+                      </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            {/* Medicine List */}
+            <div className="xl:col-span-2">
+              <div className={`bg-white/40 backdrop-blur-xl rounded-3xl shadow-xl border border-white/20 transition-all duration-1000 delay-300 hover:shadow-2xl ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+                <div className="p-6 border-b border-white/20">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent flex items-center gap-3">
+                      <Heart className="w-6 h-6 text-red-500" />
+                      Available Medicines
+                    </h2>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                      <input
+                          type="text"
+                          placeholder="Search medicines or categories..."
+                          value={searchQuery}
+                          onChange={e => setSearchQuery(e.target.value)}
+                          className="pl-10 pr-4 py-3 w-80 bg-white/50 border border-white/30 rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300 hover:bg-white/70"
+                      />
                     </div>
-                ))}
-                <div className="flex flex-col transition-opacity hover:opacity-90 animate-slide-in-right" style={{ animationDelay:'400ms' }}><label className="mb-1">Medical Condition</label><input type="text" value={patientInfo.medicalCondition} onChange={handlePatientChange('medicalCondition')} className="px-3 py-2 border rounded transition duration-200 ease-in-out focus:scale-105"/></div>
-                <div className="flex flex-col transition-opacity hover:opacity-90 animate-slide-in-right" style={{ animationDelay:'450ms' }}><label className="mb-1">Age</label><input readOnly type="text" value={patientInfo.age} className="px-3 py-2 bg-gray-100 border rounded"/></div>
+                  </div>
+                </div>
+
+                <div className="p-6 max-h-[600px] overflow-y-auto custom-scrollbar">
+                  <div className="space-y-3">
+                    {filteredMedicines.map((medicine, idx) => (
+                        <div
+                            key={medicine.name}
+                            className="group bg-white/50 backdrop-blur-sm rounded-2xl p-4 border border-white/30 transition-all duration-300 hover:bg-white/70 hover:shadow-lg hover:scale-[1.02]"
+                            style={{ animationDelay: `${idx * 50}ms` }}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4 flex-1">
+                              <div className="w-12 h-12 bg-gradient-to-r from-purple-100 to-pink-100 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                                {getCategoryIcon(medicine.category)}
+                              </div>
+                              <div className="flex-1">
+                                <h3 className="font-semibold text-gray-800 group-hover:text-purple-600 transition-colors duration-300">
+                                  {medicine.name}
+                                </h3>
+                                <div className="flex items-center gap-3 mt-1">
+                              <span className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded-lg">
+                                {medicine.category}
+                              </span>
+                                  <span className="text-sm font-semibold text-green-600">
+                                €{medicine.price.toFixed(2)}
+                              </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-3">
+                              {selectedMedicines[medicine.name] > 0 && (
+                                  <span className="bg-purple-100 text-purple-800 px-3 py-1 rounded-lg font-semibold">
+                              x{selectedMedicines[medicine.name]}
+                            </span>
+                              )}
+                              <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => handleQuantityChange(medicine, -1)}
+                                    disabled={!selectedMedicines[medicine.name]}
+                                    className="w-8 h-8 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-all duration-300 hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                                >
+                                  <Minus className="w-4 h-4" />
+                                </button>
+                                <button
+                                    onClick={() => handleQuantityChange(medicine, 1)}
+                                    className="w-8 h-8 bg-green-100 text-green-600 rounded-lg hover:bg-green-200 transition-all duration-300 hover:scale-110 flex items-center justify-center"
+                                >
+                                  <Plus className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                    ))}
+
+                    {filteredMedicines.length === 0 && (
+                        <div className="text-center py-12 text-gray-500">
+                          <Pill className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                          <p className="text-lg">No medicines found matching your search</p>
+                        </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-lg p-6 flex flex-col transition-transform transform hover:-translate-y-1 animate-fade-in-up" style={{ animationDelay:'600ms' }}>
-              <h2 className="text-xl font-semibold mb-4">Prescription</h2>
-              <div className="flex-1 overflow-auto space-y-2 mb-4 max-h-40">
-                {Object.entries(selectedMedicines).filter(([_,q])=>q>0).map(([m,q],i)=>(
-                    <div key={m} className="flex justify-between p-2 bg-gray-50 rounded transition-colors hover:bg-blue-50 animate-slide-in-left" style={{ animationDelay:`${600+i*50}ms` }}>
-                      <span>{i+1}. {m}</span><span className="font-medium">x{q}</span>
+            {/* Patient Info & Prescription */}
+            <div className="space-y-6">
+              {/* Patient Information */}
+              <div className={`bg-white/40 backdrop-blur-xl rounded-3xl shadow-xl border border-white/20 transition-all duration-1000 delay-500 hover:shadow-2xl ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+                <div className="p-6">
+                  <h2 className="text-xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent mb-6 flex items-center gap-3">
+                    <User className="w-6 h-6 text-blue-500" />
+                    Patient Information
+                  </h2>
+
+                  <div className="space-y-4">
+                    {[
+                      { key: 'name', label: 'Full Name', icon: User, type: 'text' },
+                      { key: 'dob', label: 'Date of Birth', icon: Calendar, type: 'date' },
+                      { key: 'idNumber', label: 'ID Number', icon: FileText, type: 'text' },
+                      { key: 'medicalCondition', label: 'Medical Condition', icon: Activity, type: 'text' }
+                    ].map((field, idx) => (
+                        <div key={field.key} className="group">
+                          <label className="flex items-center gap-2 mb-2 text-sm font-semibold text-gray-700">
+                            <field.icon className="w-4 h-4 text-purple-500" />
+                            {field.label}
+                          </label>
+                          <input
+                              type={field.type}
+                              value={patientInfo[field.key]}
+                              onChange={handlePatientChange(field.key)}
+                              className="w-full px-4 py-3 bg-white/50 border border-white/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300 hover:bg-white/70"
+                          />
+                        </div>
+                    ))}
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="group">
+                        <label className="flex items-center gap-2 mb-2 text-sm font-semibold text-gray-700">
+                          <User className="w-4 h-4 text-purple-500" />
+                          Gender
+                        </label>
+                        <select
+                            value={patientInfo.gender}
+                            onChange={handlePatientChange('gender')}
+                            className="w-full px-4 py-3 bg-white/50 border border-white/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300 hover:bg-white/70"
+                        >
+                          <option>Male</option>
+                          <option>Female</option>
+                          <option>Other</option>
+                        </select>
+                      </div>
+
+                      <div className="group">
+                        <label className="flex items-center gap-2 mb-2 text-sm font-semibold text-gray-700">
+                          <Calendar className="w-4 h-4 text-purple-500" />
+                          Age
+                        </label>
+                        <input
+                            type="text"
+                            value={patientInfo.age}
+                            readOnly
+                            className="w-full px-4 py-3 bg-gray-100/50 border border-white/30 rounded-xl text-gray-600"
+                        />
+                      </div>
                     </div>
-                ))}
+                  </div>
+                </div>
               </div>
-              <textarea value={prescriptionNotes} onChange={e=>setPrescriptionNotes(e.target.value)} rows={3} placeholder="Add notes..." className="px-3 py-2 border rounded mb-4 transition-shadow focus:shadow-inner animate-slide-in-right" style={{ animationDelay:'800ms' }}/>
-              <button onClick={handleExport} className="self-end px-4 py-2 bg-blue-600 text-white rounded transition-transform transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-300 animate-float" style={{ animationDelay:'1s' }}>
-                Download PDF
-              </button>
+
+              {/* Prescription Summary */}
+              <div className={`bg-white/40 backdrop-blur-xl rounded-3xl shadow-xl border border-white/20 transition-all duration-1000 delay-700 hover:shadow-2xl ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+                <div className="p-6">
+                  <h2 className="text-xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent mb-6 flex items-center gap-3">
+                    <FileText className="w-6 h-6 text-green-500" />
+                    Prescription Summary
+                  </h2>
+
+                  <div className="space-y-3 mb-6 max-h-60 overflow-y-auto custom-scrollbar">
+                    {Object.entries(selectedMedicines).filter(([_, qty]) => qty > 0).map(([medName, qty], idx) => {
+                      const medicine = medicines.find(m => m.name === medName);
+                      const cost = medicine ? medicine.price * qty : 0;
+
+                      return (
+                          <div key={medName} className="flex items-center justify-between p-3 bg-white/50 rounded-xl border border-white/30 group hover:bg-white/70 transition-all duration-300">
+                            <div className="flex items-center gap-3 flex-1">
+                          <span className="w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-sm font-bold">
+                            {idx + 1}
+                          </span>
+                              <div className="flex-1">
+                                <p className="font-medium text-gray-800 group-hover:text-purple-600 transition-colors duration-300">
+                                  {medName}
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                  €{medicine?.price.toFixed(2)} each
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-bold text-purple-600">x{qty}</p>
+                              <p className="text-sm text-green-600 font-semibold">
+                                €{cost.toFixed(2)}
+                              </p>
+                            </div>
+                          </div>
+                      );
+                    })}
+
+                    {Object.keys(selectedMedicines).filter(med => selectedMedicines[med] > 0).length === 0 && (
+                        <div className="text-center py-8 text-gray-400">
+                          <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                          <p>No medicines selected yet</p>
+                        </div>
+                    )}
+                  </div>
+
+                  {/* Total Cost */}
+                  {getTotalCost() > 0 && (
+                      <div className="border-t border-white/30 pt-4 mb-6">
+                        <div className="flex justify-between items-center text-lg font-bold">
+                          <span className="text-gray-700">Total Cost:</span>
+                          <span className="text-green-600">€{getTotalCost().toFixed(2)}</span>
+                        </div>
+                      </div>
+                  )}
+
+                  <div className="mb-6">
+                    <label className="flex items-center gap-2 mb-3 text-sm font-semibold text-gray-700">
+                      <FileText className="w-4 h-4 text-purple-500" />
+                      Prescription Notes
+                    </label>
+                    <textarea
+                        value={prescriptionNotes}
+                        onChange={e => setPrescriptionNotes(e.target.value)}
+                        rows={4}
+                        placeholder="Add dosage instructions, warnings, or additional notes..."
+                        className="w-full px-4 py-3 bg-white/50 border border-white/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300 hover:bg-white/70 resize-none"
+                    />
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button
+                        onClick={() => setShowPreview(!showPreview)}
+                        className="flex-1 bg-gradient-to-r from-blue-400 to-blue-500 text-white py-3 rounded-2xl font-semibold transition-all duration-300 hover:from-blue-500 hover:to-blue-600 hover:scale-105 hover:shadow-lg flex items-center justify-center gap-2"
+                    >
+                      <Eye className="w-5 h-5" />
+                      Preview
+                    </button>
+                    <button
+                        onClick={handleExport}
+                        disabled={Object.keys(selectedMedicines).filter(med => selectedMedicines[med] > 0).length === 0}
+                        className="flex-1 bg-gradient-to-r from-green-400 to-green-500 text-white py-3 rounded-2xl font-semibold transition-all duration-300 hover:from-green-500 hover:to-green-600 hover:scale-105 hover:shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                    >
+                      <Download className="w-5 h-5" />
+                      Download PDF
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-          </section>
+          </div>
         </div>
 
+        {/* Custom Scrollbar Styles */}
         <style jsx>{`
-        @keyframes fade-in-up { from { opacity:0; transform:translateY(20px);} to {opacity:1;transform:translateY(0);} }
-        .animate-fade-in-up { animation: fade-in-up 0.6s ease-out forwards; opacity:0; }
-        @keyframes slide-in-left { from { opacity:0; transform:translateX(-20px);} to { opacity:1; transform:translateX(0);} }
-        .animate-slide-in-left { animation: slide-in-left 0.5s ease-out forwards; opacity:0; }
-        @keyframes slide-in-right { from { opacity:0; transform:translateX(20px);} to { opacity:1; transform:translateX(0);} }
-        .animate-slide-in-right { animation: slide-in-right 0.5s ease-out forwards; opacity:0; }
-        @keyframes float { 0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);} }
-        .animate-float { animation: float 3s ease-in-out infinite; }
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: rgba(255, 255, 255, 0.1);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(147, 51, 234, 0.3);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(147, 51, 234, 0.5);
+        }
       `}</style>
       </div>
   );
