@@ -191,6 +191,45 @@ const NoteModal = ({
     );
 };
 
+const APPT_REQUESTS_KEY = 'appointmentRequests';
+
+const defaultRequests = [
+    { name: "Capucino assassino", date: "01.01.2025", time: "14:00", approved: true },
+    { name: "Tung Tung Sahur", date: "03.01.2025", time: "11:00", approved: false },
+    { name: "Lurii Larila", date: "05.03.2026", time: "12:00", approved: true },
+    { name: "Tralalelo Tralala", date: "04.07.2025", time: "15:00", approved: false },
+    { name: "Panettone Stallone", date: "30.11.2025", time: "15:45", approved: true }
+];
+
+// Helper to generate random appointment requests
+const generateRandomRequests = (count = 40) => {
+    const names = [
+        "Capucino assassino", "Tung Tung Sahur", "Lurii Larila", "Tralalelo Tralala", "Panettone Stallone",
+        "Hieu Thu 2", "Son Tung MTP", "David Beckham", "Harry Maguire", "David  Beckkham",
+        "Timothy Chan", "Christiano Ronaldo", "Lionel Messi", "Nguyen Van A", "Tran Thi B",
+        "Le Quang C", "Pham Duy D", "Hoang Minh E", "Nguyen Van F", "Tran Thi G"
+    ];
+    const getRandomName = () => names[Math.floor(Math.random() * names.length)];
+    const getRandomDate = () => {
+        const start = new Date(2025, 0, 1);
+        const end = new Date(2026, 11, 31);
+        const d = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+        return d.toLocaleDateString('de-DE');
+    };
+    const getRandomTime = () => {
+        const hour = Math.floor(Math.random() * 9) + 8; // 8-16
+        const min = Math.random() < 0.5 ? '00' : '30';
+        return `${hour.toString().padStart(2, '0')}:${min}`;
+    };
+    const getRandomApproved = () => Math.random() < 0.5;
+    return Array.from({ length: count }, () => ({
+        name: getRandomName(),
+        date: getRandomDate(),
+        time: getRandomTime(),
+        approved: getRandomApproved()
+    }));
+};
+
 const MedicalDashboard = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [appointmentPage, setAppointmentPage] = useState(1);
@@ -211,13 +250,25 @@ const MedicalDashboard = () => {
 
     const navigate = useNavigate();
 
-    const [appointmentRequests, setAppointmentRequests] = useState([
-        { name: "Capucino assassino", date: "01.01.2025", time: "14:00", approved: true },
-        { name: "Tung Tung Sahur", date: "03.01.2025", time: "11:00", approved: false },
-        { name: "Lurii Larila", date: "05.03.2026", time: "12:00", approved: true },
-        { name: "Tralalelo Tralala", date: "04.07.2025", time: "15:00", approved: false },
-        { name: "Panettone Stallone", date: "30.11.2025", time: "15:45", approved: true }
-    ]);
+    // Load from localStorage or use empty array
+    const [appointmentRequests, setAppointmentRequests] = useState(() => {
+        const stored = localStorage.getItem(APPT_REQUESTS_KEY);
+        return stored ? JSON.parse(stored) : [];
+    });
+
+    // Reload appointmentRequests from localStorage on visibility change or popstate
+    useEffect(() => {
+        const reloadRequests = () => {
+            const stored = localStorage.getItem(APPT_REQUESTS_KEY);
+            setAppointmentRequests(stored ? JSON.parse(stored) : []);
+        };
+        window.addEventListener('visibilitychange', reloadRequests);
+        window.addEventListener('popstate', reloadRequests);
+        return () => {
+            window.removeEventListener('visibilitychange', reloadRequests);
+            window.removeEventListener('popstate', reloadRequests);
+        };
+    }, []);
 
     useEffect(() => {
         setIsLoaded(true);
@@ -232,6 +283,11 @@ const MedicalDashboard = () => {
         setTimeout(() => clearInterval(interval), 800);
         return () => clearInterval(interval);
     }, []);
+
+    // Save to localStorage on change
+    useEffect(() => {
+        localStorage.setItem(APPT_REQUESTS_KEY, JSON.stringify(appointmentRequests));
+    }, [appointmentRequests]);
 
     const todayPatients = [
         { name: "Hieu Thu 2", status: "Pending", dob: "12.01.1999", startDate: "01.01.2025", id: "123SDASDAD", note: "📋" },
@@ -389,8 +445,27 @@ const MedicalDashboard = () => {
         </div>
     );
 
-    const handleRemoveAppointmentRequest = (index) => {
-        setAppointmentRequests(prev => prev.filter((_, i) => i !== index));
+    // Updated removal logic to accept callback
+    const handleRemoveAppointmentRequest = (index, callback) => {
+        setAppointmentRequests(prev => {
+            const updated = prev.filter((_, i) => i !== index);
+            localStorage.setItem(APPT_REQUESTS_KEY, JSON.stringify(updated));
+            if (callback) callback();
+            return updated;
+        });
+    };
+
+    // Pagination state for appointment requests
+    const REQUESTS_PER_PAGE = 5;
+    const MAX_PAGES = 8;
+    const totalPages = Math.max(1, Math.min(MAX_PAGES, Math.ceil(appointmentRequests.length / REQUESTS_PER_PAGE)));
+    const pagedRequests = appointmentRequests.slice((appointmentPage - 1) * REQUESTS_PER_PAGE, appointmentPage * REQUESTS_PER_PAGE);
+
+    // Refresh button handler
+    const handleRefreshRequests = () => {
+        const newRequests = generateRandomRequests(REQUESTS_PER_PAGE * MAX_PAGES);
+        setAppointmentRequests(newRequests);
+        setAppointmentPage(1);
     };
 
     return (
@@ -422,65 +497,131 @@ const MedicalDashboard = () => {
                     {/* Appointment Requests */}
                     <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/50 hover:shadow-2xl transition-all duration-500 hover:bg-white/90 group">
                         <div className="flex justify-between items-start mb-4">
-                            <h2 className="text-xl font-semibold text-gray-800 group-hover:text-purple-600 transition-colors duration-300">Appointment Request</h2>
+                            <div className="flex items-center gap-2">
+                                <h2 className="text-xl font-semibold text-gray-800 group-hover:text-purple-600 transition-colors duration-300">Appointment Request</h2>
+                                <button
+                                    className="flex items-center justify-center text-gray-400 hover:text-blue-600 hover:bg-blue-100 rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                                    title="Refresh Appointment Requests"
+                                    onClick={handleRefreshRequests}
+                                    style={{ height: 36, width: 36, minWidth: 36, minHeight: 36 }}
+                                >
+                                    <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-refresh-cw transition-transform duration-300" style={{ display: 'block' }}><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.13-3.36L23 10M1 14l5.36 5.36A9 9 0 0 0 20.49 15"></path></svg>
+                                </button>
+                            </div>
                             <button className="text-gray-400 hover:text-gray-600 hover:rotate-90 transition-all duration-300">
                                 <MoreHorizontal size={20} />
                             </button>
                         </div>
 
-                        <div className="space-y-3">
-                            <div className="grid grid-cols-4 gap-4 text-sm font-medium text-gray-600 pb-2 border-b border-gray-100">
-                                <span>Name</span>
-                                <span>Date</span>
-                                <span>Time</span>
-                                <span></span>
-                            </div>
-
-                            {appointmentRequests.slice(0, 5).map((appointment, index) => (
-                                <div
-                                    key={index}
-                                    className={`grid grid-cols-4 gap-4 items-center py-2 rounded-lg px-2 transition-all duration-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 hover:shadow-md transform hover:scale-[1.02] ${
-                                        index % 2 === 0 ? 'animate-slide-in-left' : 'animate-slide-in-right'
-                                    }`}
-                                    style={{ animationDelay: `${index * 100}ms` }}
-                                >
-                                    <span className="text-sm text-gray-800 font-medium">{appointment.name}</span>
-                                    <span className="text-sm text-gray-600">{appointment.date}</span>
-                                    <span className="text-sm text-gray-600">{appointment.time}</span>
-                                    <div className="flex space-x-2">
-                                        <button className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-green-300 hover:bg-green-600"
-                                            onClick={() => {
-                                                navigate('/appointment', {
-                                                    state: {
-                                                        date: appointment.date,
-                                                        time: appointment.time,
-                                                        name: appointment.name
-                                                    }
-                                                });
+                        {/* Appointment Requests Table Layout */}
+                        <div className="overflow-x-hidden">
+                            <table className="w-full">
+                                <thead className="bg-gradient-to-r from-gray-50 to-blue-50">
+                                    <tr>
+                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-700">Name</th>
+                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-700">Date</th>
+                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-700">Time</th>
+                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-700">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {pagedRequests.map((appointment, index) => (
+                                        <tr
+                                            key={index + (appointmentPage-1)*REQUESTS_PER_PAGE}
+                                            className={`border-b border-gray-50 transition-all duration-500 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 hover:shadow-xl transform hover:scale-[1.02] hover:translate-x-2 hover:border-l-4 hover:border-l-blue-500 animate-fade-in-up`}
+                                            style={{
+                                                animationDelay: `${index * 100}ms`,
+                                                animationFillMode: 'both'
                                             }}
                                         >
-                                            ✓
-                                        </button>
-                                        <button className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-red-300"
-                                            onClick={() => handleRemoveAppointmentRequest(index)}
-                                        >
-                                            ✕
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
+                                            <td className="py-4 px-6 font-medium text-gray-800 transition-all duration-300 hover:text-blue-600 hover:font-semibold">{appointment.name}</td>
+                                            <td className="py-4 px-6 text-gray-600 transition-all duration-300 hover:text-gray-800 hover:font-medium">{appointment.date}</td>
+                                            <td className="py-4 px-6 text-gray-600 transition-all duration-300 hover:text-gray-800 hover:font-medium">{appointment.time}</td>
+                                            <td className="py-4 px-6">
+                                                <div className="flex space-x-2">
+                                                    <button className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-green-300 hover:bg-green-600"
+                                                        onClick={() => {
+                                                            handleRemoveAppointmentRequest(index + (appointmentPage-1)*REQUESTS_PER_PAGE, () => {
+                                                                navigate('/appointment', {
+                                                                    state: {
+                                                                        date: appointment.date,
+                                                                        time: appointment.time,
+                                                                        name: appointment.name
+                                                                    }
+                                                                });
+                                                            });
+                                                        }}
+                                                    >
+                                                        ✓
+                                                    </button>
+                                                    <button className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-xs transition-all duration-300 hover:scale-125 hover:rotate-12 shadow-lg hover:shadow-red-300"
+                                                        onClick={() => handleRemoveAppointmentRequest(index + (appointmentPage-1)*REQUESTS_PER_PAGE)}
+                                                    >
+                                                        ✕
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
 
-                        {/* Pagination */}
-                        <div className="flex justify-center items-center space-x-2 mt-4 text-sm">
-                            <button className="text-gray-400 hover:text-blue-600 transition-all duration-300">«</button>
-                            <button className="text-gray-400 hover:text-blue-600 transition-all duration-300">‹</button>
-                            <span className="px-2 py-1 bg-blue-500 text-white rounded">1</span>
-                            <span className="px-2 py-1">2</span>
-                            <span className="px-2 py-1">...</span>
-                            <span className="px-2 py-1">8</span>
-                            <button className="text-gray-400 hover:text-blue-600 transition-all duration-300">›</button>
-                            <button className="text-gray-400 hover:text-blue-600 transition-all duration-300">»</button>
+                        {/* Pagination Controls for Appointment Requests */}
+                        <div className="flex justify-center items-center space-x-2 p-4 text-sm border-t border-gray-100 mt-4">
+                            <button
+                                className="flex items-center justify-center w-8 h-8 text-base text-gray-400 hover:text-blue-600 transition-all duration-300 hover:scale-125 rounded"
+                                onClick={() => setAppointmentPage(1)}
+                                disabled={appointmentPage === 1}
+                            >«</button>
+                            <button
+                                className="flex items-center justify-center w-8 h-8 text-base text-gray-400 hover:text-blue-600 transition-all duration-300 hover:scale-125 rounded"
+                                onClick={() => setAppointmentPage(Math.max(1, appointmentPage - 1))}
+                                disabled={appointmentPage === 1}
+                            >‹</button>
+                            {(() => {
+                                const pages = [];
+                                if (totalPages <= 5) {
+                                    for (let i = 1; i <= totalPages; i++) {
+                                        if (i === appointmentPage) {
+                                            pages.push(<span key={i} className="inline-flex items-center justify-center w-10 h-8 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 font-bold">{i}</span>);
+                                        } else {
+                                            pages.push(<button key={i} className="inline-flex items-center justify-center w-10 h-8 hover:bg-gradient-to-r hover:from-blue-100 hover:to-purple-100 rounded-lg cursor-pointer transition-all duration-300 hover:scale-110" onClick={() => setAppointmentPage(i)}>{i}</button>);
+                                        }
+                                    }
+                                } else {
+                                    if (appointmentPage > 2) {
+                                        pages.push(<button key={1} className="inline-flex items-center justify-center w-10 h-8 hover:bg-gradient-to-r hover:from-blue-100 hover:to-purple-100 rounded-lg cursor-pointer transition-all duration-300 hover:scale-110" onClick={() => setAppointmentPage(1)}>1</button>);
+                                    }
+                                    if (appointmentPage > 3) {
+                                        pages.push(<span key="start-ellipsis" className="px-2 py-1">...</span>);
+                                    }
+                                    for (let i = Math.max(1, appointmentPage - 1); i <= Math.min(totalPages, appointmentPage + 1); i++) {
+                                        if (i === appointmentPage) {
+                                            pages.push(<span key={i} className="inline-flex items-center justify-center w-10 h-8 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 font-bold">{i}</span>);
+                                        } else {
+                                            pages.push(<button key={i} className="inline-flex items-center justify-center w-10 h-8 hover:bg-gradient-to-r hover:from-blue-100 hover:to-purple-100 rounded-lg cursor-pointer transition-all duration-300 hover:scale-110" onClick={() => setAppointmentPage(i)}>{i}</button>);
+                                        }
+                                    }
+                                    if (appointmentPage < totalPages - 2) {
+                                        pages.push(<span key="end-ellipsis" className="px-2 py-1">...</span>);
+                                    }
+                                    if (appointmentPage < totalPages - 1) {
+                                        pages.push(<button key={totalPages} className="inline-flex items-center justify-center w-10 h-8 hover:bg-gradient-to-r hover:from-blue-100 hover:to-purple-100 rounded-lg cursor-pointer transition-all duration-300 hover:scale-110" onClick={() => setAppointmentPage(totalPages)}>{totalPages}</button>);
+                                    }
+                                }
+                                return pages;
+                            })()}
+                            <button
+                                className="flex items-center justify-center w-8 h-8 text-base text-gray-400 hover:text-blue-600 transition-all duration-300 hover:scale-125 rounded"
+                                onClick={() => setAppointmentPage(Math.min(totalPages, appointmentPage + 1))}
+                                disabled={appointmentPage === totalPages}
+                            >›</button>
+                            <button
+                                className="flex items-center justify-center w-8 h-8 text-base text-gray-400 hover:text-blue-600 transition-all duration-300 hover:scale-125 rounded"
+                                onClick={() => setAppointmentPage(totalPages)}
+                                disabled={appointmentPage === totalPages}
+                            >»</button>
                         </div>
                     </div>
                 </div>
@@ -589,7 +730,7 @@ const MedicalDashboard = () => {
                     @keyframes fade-in-up {
                         from {
                             opacity: 0;
-                            transform: translateY(20px);
+                            transform: translateY(6px);
                         }
                         to {
                             opacity: 1;
@@ -598,14 +739,14 @@ const MedicalDashboard = () => {
                     }
 
                     .animate-fade-in-up {
-                        animation: fade-in-up 0.6s ease-out forwards;
+                        animation: fade-in-up 0.3s cubic-bezier(0.4,0,0.2,1) forwards;
                         opacity: 0;
                     }
 
                     @keyframes slide-in-left {
                         from {
                             opacity: 0;
-                            transform: translateX(-50px);
+                            transform: translateX(-12px);
                         }
                         to {
                             opacity: 1;
@@ -616,7 +757,7 @@ const MedicalDashboard = () => {
                     @keyframes slide-in-right {
                         from {
                             opacity: 0;
-                            transform: translateX(50px);
+                            transform: translateX(12px);
                         }
                         to {
                             opacity: 1;
@@ -625,11 +766,11 @@ const MedicalDashboard = () => {
                     }
 
                     .animate-slide-in-left {
-                        animation: slide-in-left 0.6s ease-out forwards;
+                        animation: slide-in-left 0.3s cubic-bezier(0.4,0,0.2,1) forwards;
                     }
 
                     .animate-slide-in-right {
-                        animation: slide-in-right 0.6s ease-out forwards;
+                        animation: slide-in-right 0.3s cubic-bezier(0.4,0,0.2,1) forwards;
                     }
 
                     @keyframes float {
@@ -643,6 +784,13 @@ const MedicalDashboard = () => {
 
                     .animate-float {
                         animation: float 3s ease-in-out infinite;
+                    }
+
+                    .refresh-spin:hover .lucide-refresh-cw {
+                        animation: spin 0.7s linear;
+                    }
+                    @keyframes spin {
+                        100% { transform: rotate(360deg); }
                     }
                 `}</style>
             </div>
