@@ -17,12 +17,12 @@ const MedicinePage = () => {
   const [showPreview, setShowPreview] = useState(false);
 
   const [patientInfo, setPatientInfo] = useState({
-    name: 'Patient Name',
-    dob: '1980-01-01',
-    age: '44',
-    idNumber: '12345678',
-    gender: 'Male',
-    medicalCondition: 'Cancer'
+    name: '',
+    dob: '',
+    age: '',
+    idNumber: '',
+    gender: '',
+    medicalCondition: ''
   });
 
   const medicines = [
