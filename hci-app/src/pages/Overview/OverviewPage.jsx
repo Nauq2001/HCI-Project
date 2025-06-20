@@ -70,7 +70,7 @@ const MedicalDashboard = () => {
                         </div>
                         <div className="flex items-center space-x-4">
                             <div className="flex-1">
-                                <h3 className="text-lg font-medium text-gray-800 mb-2 group-hover:text-blue-700 transition-colors duration-300">Welcome Dr. Strange !!!</h3>
+                                <h3 className="text-lg font-medium text-gray-800 mb-2 group-hover:text-blue-700 transition-colors duration-300">Welcome Dr. Rhymastic Vu Nguyen !!!</h3>
                                 <p className="text-gray-600 group-hover:text-gray-700 transition-colors duration-300">Have a nice day!</p>
                             </div>
                             <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-purple-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500 hover:rotate-6 shadow-lg">
