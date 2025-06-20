@@ -118,7 +118,7 @@ const MedicinePage = () => {
     if (template === 'grocery') {
       doc.setFontSize(10);
       doc.setFont(undefined, 'normal');
-      doc.text('Store: PharmaPlus', 10, y); y += 5;
+      doc.text('Store: Hochschule Darmstadt', 10, y); y += 5;
       doc.text('Tel: 123-456-7890', 10, y); y += 5;
       doc.text('Date: ' + new Date().toLocaleDateString(), 10, y); y += 6;
       doc.text('================================', 10, y); y += 6;
@@ -224,7 +224,7 @@ const MedicinePage = () => {
                 <div>
                   <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent flex items-center gap-3">
                     <Pill className="w-8 h-8 text-purple-500" />
-                    Medicine Prescription
+                    Medicine
                   </h1>
                   <p className="text-gray-600 mt-2">Create and manage patient prescriptions</p>
                 </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header/Header.jsx';
 import Sidebar from './components/Sidebar/Sidebar.jsx';
@@ -11,12 +11,17 @@ import MedicinePage from './pages/Medicine/MedicinePage';
 export default function App() {
     const [activePage, setActivePage] = useState('Overview');
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-    useEffect(() => {
-        const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
-        setIsLoggedIn(loggedIn);
-    }, []);
+    // IsLoggedIn state: check flag in localStorage
+    const [isLoggedIn, setIsLoggedIn] = useState(
+        () => localStorage.getItem('isLoggedIn') === 'true'
+    );
+
+    // Update isLoggedIn state when user logs out
+    const handleLogout = () => {
+        localStorage.removeItem('isLoggedIn');
+        setIsLoggedIn(false);
+    };
 
     const MainLayout = ({ children }) => (
         <div className="flex overflow-hidden bg-[#F4F8FF] h-screen">
@@ -28,8 +33,15 @@ export default function App() {
                     collapsed={sidebarCollapsed}
                 />
             </div>
-            <div className="flex-1 flex flex-col overflow-auto bg-[F4F8FF]">
-                <Header toggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)} activePage={activePage} />
+
+            {/* Content */}
+            <div className="flex-1 flex flex-col overflow-auto bg-[#F4F8FF]">
+                {/* Header: truyền onLogout */}
+                <Header
+                    toggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
+                    activePage={activePage}
+                    onLogout={handleLogout}
+                />
                 <div className="p-6">
                     {children}
                 </div>
@@ -41,9 +53,19 @@ export default function App() {
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={<Navigate to="/login" replace />} />
-                <Route path="/login" element={<LoginPage onLoginSuccess={() => setIsLoggedIn(true)} />} />
-                <Route 
-                    path="/overview" 
+
+                <Route
+                    path="/login"
+                    element={
+                        <LoginPage onLoginSuccess={() => {
+                            localStorage.setItem('isLoggedIn', 'true');
+                            setIsLoggedIn(true);
+                        }} />
+                    }
+                />
+
+                <Route
+                    path="/overview"
                     element={
                         isLoggedIn ? (
                             <MainLayout>
@@ -52,10 +74,11 @@ export default function App() {
                         ) : (
                             <Navigate to="/login" replace />
                         )
-                    } 
+                    }
                 />
-                <Route 
-                    path="/appointment" 
+
+                <Route
+                    path="/appointment"
                     element={
                         isLoggedIn ? (
                             <MainLayout>
@@ -64,10 +87,11 @@ export default function App() {
                         ) : (
                             <Navigate to="/login" replace />
                         )
-                    } 
+                    }
                 />
-                <Route 
-                    path="/my-patient" 
+
+                <Route
+                    path="/my-patient"
                     element={
                         isLoggedIn ? (
                             <MainLayout>
@@ -76,10 +100,11 @@ export default function App() {
                         ) : (
                             <Navigate to="/login" replace />
                         )
-                    } 
+                    }
                 />
-                <Route 
-                    path="/medicine" 
+
+                <Route
+                    path="/medicine"
                     element={
                         isLoggedIn ? (
                             <MainLayout>
@@ -88,7 +113,7 @@ export default function App() {
                         ) : (
                             <Navigate to="/login" replace />
                         )
-                    } 
+                    }
                 />
             </Routes>
         </BrowserRouter>
