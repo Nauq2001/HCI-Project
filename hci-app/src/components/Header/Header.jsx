@@ -4,7 +4,7 @@ import { BiHelpCircle, BiLogOut, BiMessage, BiPhone } from "react-icons/bi";
 import { HiChevronRight } from "react-icons/hi2";
 import { FiUser } from "react-icons/fi";
 
-export default function Header({ toggleSidebar, activePage }) {
+export default function Header({ toggleSidebar, activePage, onLogout }) {
     const [showUserMenu, setShowUserMenu] = useState(false);
     const [showHelpCenter, setShowHelpCenter] = useState(false);
     const userMenuRef = useRef(null);
@@ -43,7 +43,7 @@ export default function Header({ toggleSidebar, activePage }) {
 
     const handleLogout = () => {
         if (confirm("Do you really want to logout?")) {
-            alert("Logging out...");
+            onLogout();
         }
     };
 
