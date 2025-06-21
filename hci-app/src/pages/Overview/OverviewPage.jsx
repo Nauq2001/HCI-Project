@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { MoreHorizontal, ChevronLeft, ChevronRight, FileText, Heart, Activity, Upload, Download, Edit, Trash2, Plus, X, Eye, Save, RefreshCw, Users, Clock, AlertCircle, CheckCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 // Note Modal Component
 const NoteModal = ({
@@ -245,6 +246,7 @@ const generateRandomRequests = (count = 40) => {
 };
 
 const MedicalDashboard = () => {
+    const navigate = useNavigate();
     const [currentPage, setCurrentPage] = useState(1);
     const [appointmentPage, setAppointmentPage] = useState(1);
     const [hoveredRow, setHoveredRow] = useState(null);
@@ -269,11 +271,6 @@ const MedicalDashboard = () => {
     useEffect(() => {
         setIsLoaded(true);
     }, []);
-
-    // Save to localStorage on change
-    useEffect(() => {
-        localStorage.setItem(APPT_REQUESTS_KEY, JSON.stringify(appointmentRequests));
-    }, [appointmentRequests]);
 
     const todayPatients = [
         { name: "Hieu Thu 2", status: "Pending", dob: "12.01.1999", startDate: "01.01.2025", id: "123SDASDAD", note: "📋" },
@@ -445,11 +442,28 @@ const MedicalDashboard = () => {
     );
 
     const handleRemoveAppointmentRequest = (index) => {
-        setAppointmentRequests(prev => {
-            const updated = prev.filter((_, i) => i !== index);
-            localStorage.setItem(APPT_REQUESTS_KEY, JSON.stringify(updated));
-            return updated;
+        const appointment = appointmentRequests[index];
+        
+        // Remove the appointment request from the list and update localStorage immediately
+        const updatedRequests = appointmentRequests.filter((_, i) => i !== index);
+        localStorage.setItem(APPT_REQUESTS_KEY, JSON.stringify(updatedRequests));
+        setAppointmentRequests(updatedRequests);
+
+        // Navigate to appointment page with the appointment data
+        navigate('/appointment', {
+            state: {
+                date: appointment.date,
+                time: appointment.time,
+                name: appointment.name
+            }
         });
+    };
+
+    const handleDeleteAppointmentRequest = (index) => {
+        // Only remove the appointment request from the list without navigation
+        const updatedRequests = appointmentRequests.filter((_, i) => i !== index);
+        localStorage.setItem(APPT_REQUESTS_KEY, JSON.stringify(updatedRequests));
+        setAppointmentRequests(updatedRequests);
     };
 
     // Pagination for appointment requests
@@ -542,7 +556,7 @@ const MedicalDashboard = () => {
                                                 </button>
                                                 <button
                                                     className="w-8 h-8 rounded-2xl bg-gradient-to-r from-red-500 to-pink-500 flex items-center justify-center text-white text-sm transition-all duration-300 hover:scale-125 hover:shadow-lg shadow-red-200 font-bold"
-                                                    onClick={() => handleRemoveAppointmentRequest(index + (appointmentPage-1)*REQUESTS_PER_PAGE)}
+                                                    onClick={() => handleDeleteAppointmentRequest(index + (appointmentPage-1)*REQUESTS_PER_PAGE)}
                                                 >
                                                     ✕
                                                 </button>

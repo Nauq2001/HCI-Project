@@ -181,8 +181,13 @@ const AddTaskModal = memo(({ onClose, onSubmit, selectedDate }) => {
 
 export default function AppointmentPage({ setActivePage }) {
     const location = useLocation();
+    const TASKS_STORAGE_KEY = 'appointmentTasks';
+    
     // Store both generated and user-added tasks by date
-    const [tasksByDate, setTasksByDate] = useState({});
+    const [tasksByDate, setTasksByDate] = useState(() => {
+        const stored = localStorage.getItem(TASKS_STORAGE_KEY);
+        return stored ? JSON.parse(stored) : {};
+    });
     const [timelineData, setTimelineData] = useState([]);
     const [selectedTask, setSelectedTask] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
@@ -200,6 +205,11 @@ export default function AppointmentPage({ setActivePage }) {
         const [day, month, year] = str.split(/[./-]/);
         return new Date(`${year}-${month}-${day}`);
     };
+
+    // Save tasks to localStorage whenever tasksByDate changes
+    useEffect(() => {
+        localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasksByDate));
+    }, [tasksByDate]);
 
     // Generate and save tasks for a specific date if not already generated
     const getOrGenerateTasksForDate = (date) => {
@@ -239,46 +249,62 @@ export default function AppointmentPage({ setActivePage }) {
             const navDate = parseDateString(location.state.date);
             setCurrentDate(navDate);
             setSelectedDate(navDate);
-            // Wait for timelineData to update, then select or create the task
-            setTimeout(() => {
-                setTasksByDate(prev => {
-                    const dateStr = getDateString(navDate);
-                    // Always generate base tasks for the date if not present
-                    let baseTasks = prev[dateStr] && prev[dateStr].some(t => t.isGenerated)
-                        ? prev[dateStr].filter(t => t.isGenerated)
-                        : generateTasksForDate(navDate).map(task => ({ ...task, isGenerated: true }));
-                    // Check if the patient task exists
-                    let patientTask = prev[dateStr]?.find(
-                        t => t.time.replace(/\s/g, '') === formatTime(location.state.time).replace(/\s/g, '') && t.patientName === location.state.name
-                    );
-                    let allTasks = [...baseTasks];
-                    if (!patientTask) {
-                        patientTask = {
-                            time: formatTime(location.state.time),
-                            status: "pending",
-                            title: `Appointment for ${location.state.name}`,
-                            description: `Appointment for ${location.state.name} on ${navDate.toLocaleDateString()} at ${formatTime(location.state.time)}`,
-                            isUserAdded: true,
-                            patientName: location.state.name
-                        };
-                        allTasks.push(patientTask);
-                    } else {
+            
+            // Process the navigation state immediately
+            const dateStr = getDateString(navDate);
+            const formattedTime = formatTime(location.state.time);
+            
+            setTasksByDate(prev => {
+                // Always generate base tasks for the date if not present
+                let baseTasks = prev[dateStr] && prev[dateStr].some(t => t.isGenerated)
+                    ? prev[dateStr].filter(t => t.isGenerated)
+                    : generateTasksForDate(navDate).map(task => ({ ...task, isGenerated: true }));
+                
+                // Check if the patient task already exists
+                let patientTask = prev[dateStr]?.find(
+                    t => t.time.replace(/\s/g, '') === formattedTime.replace(/\s/g, '') && t.patientName === location.state.name
+                );
+                
+                let allTasks = [...baseTasks];
+                
+                if (!patientTask) {
+                    // Create new patient task
+                    patientTask = {
+                        time: formattedTime,
+                        status: "pending",
+                        title: `Appointment for ${location.state.name}`,
+                        description: `Appointment for ${location.state.name} on ${navDate.toLocaleDateString()} at ${formattedTime}`,
+                        isUserAdded: true,
+                        patientName: location.state.name
+                    };
+                    allTasks.push(patientTask);
+                } else {
+                    // Patient task exists, make sure it's included
+                    if (!allTasks.includes(patientTask)) {
                         allTasks.push(patientTask);
                     }
-                    // Remove duplicates by time+patientName
-                    allTasks = allTasks.filter((task, idx, arr) =>
-                        arr.findIndex(t => t.time === task.time && t.patientName === task.patientName) === idx
-                    );
-                    allTasks = allTasks.sort((a, b) => {
-                        const timeA = new Date(`01/01/2024 ${a.time}`);
-                        const timeB = new Date(`01/01/2024 ${b.time}`);
-                        return timeA - timeB;
-                    });
+                }
+                
+                // Remove duplicates by time+patientName
+                allTasks = allTasks.filter((task, idx, arr) =>
+                    arr.findIndex(t => t.time === task.time && t.patientName === task.patientName) === idx
+                );
+                
+                // Sort by time
+                allTasks = allTasks.sort((a, b) => {
+                    const timeA = new Date(`01/01/2024 ${a.time}`);
+                    const timeB = new Date(`01/01/2024 ${b.time}`);
+                    return timeA - timeB;
+                });
+                
+                // Update timeline data and select the patient task
+                setTimeout(() => {
                     setTimelineData(allTasks);
                     setSelectedTask(patientTask);
-                    return { ...prev, [dateStr]: allTasks };
-                });
-            }, 100);
+                }, 50);
+                
+                return { ...prev, [dateStr]: allTasks };
+            });
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
