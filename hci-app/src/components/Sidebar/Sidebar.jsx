@@ -3,12 +3,11 @@ import { FaRegClock } from "react-icons/fa";
 import { AiOutlineBars } from "react-icons/ai";
 import { BsPeople } from "react-icons/bs";
 import { RiMedicineBottleLine } from "react-icons/ri";
-import { LiaFacebookMessenger } from "react-icons/lia";
 import { useNavigate } from 'react-router-dom';
 
 function Sidebar({ activePage, setActivePage, collapsed }) {
     const navigate = useNavigate();
-    
+
     const buttons = [
         { label: 'Overview', icon: <FaRegClock className="w-6 h-6 text-black" />, path: '/overview' },
         { label: 'Appointment', icon: <AiOutlineBars className="w-6 h-6 text-black" />, path: '/appointment' },
