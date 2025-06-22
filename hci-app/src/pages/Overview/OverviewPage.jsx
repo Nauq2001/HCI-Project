@@ -696,9 +696,6 @@ const MedicalDashboard = ({ setActivePage }) => {
                     <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-3xl p-8 shadow-xl dark:shadow-2xl border border-white/60 dark:border-slate-700/60 hover:shadow-2xl hover:bg-white/90 dark:hover:bg-slate-800/90 hover:-translate-y-1 transition-all duration-500 group">
                         <div className="flex justify-between items-start mb-6">
                             <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">Welcome Doctor</h2>
-                            <button className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:rotate-90 transition-all duration-300 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700">
-                                <MoreHorizontal size={20} />
-                            </button>
                         </div>
                         <div className="flex items-center space-x-6">
                             <div className="flex-1">
@@ -741,9 +738,6 @@ const MedicalDashboard = ({ setActivePage }) => {
                                     <ArrowUpDown className="h-5 w-5" />
                                 </button>
                             </div>
-                            <button className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:rotate-90 transition-all duration-300 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700">
-                                <MoreHorizontal size={20} />
-                            </button>
                         </div>
 
                         <div className="overflow-hidden rounded-2xl border border-gray-200/50 dark:border-gray-700/50">
@@ -857,9 +851,6 @@ const MedicalDashboard = ({ setActivePage }) => {
                                 <p className="text-gray-600 dark:text-gray-400 text-sm">{todayPatients.length} patients scheduled • Click any row to view details</p>
                             </div>
                         </div>
-                        <button className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:rotate-90 transition-all duration-300 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700">
-                            <MoreHorizontal size={20} />
-                        </button>
                     </div>
 
                     <div className="overflow-hidden">
