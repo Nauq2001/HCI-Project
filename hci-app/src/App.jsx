@@ -103,11 +103,6 @@ export default function App() {
 
     const MainLayout = ({ children }) => (
         <div className="flex overflow-hidden bg-[#F4F8FF] dark:bg-slate-900 h-screen">
-            {/* Dark mode test indicator */}
-            <div className="fixed top-0 left-0 z-50 p-2 bg-red-500 text-white text-xs">
-                Dark Mode: {isDarkMode ? 'ON' : 'OFF'}
-            </div>
-            
             {/* Sidebar */}
             <div className={`transition-all duration-300 ${sidebarCollapsed ? 'w-20' : 'w-60'}`}>
                 <Sidebar
@@ -119,7 +114,7 @@ export default function App() {
 
             {/* Content */}
             <div className="flex-1 flex flex-col overflow-auto bg-[#F4F8FF] dark:bg-slate-900">
-                {/* Header: truyền onLogout */}
+                {/* Header */}
                 <Header
                     toggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
                     activePage={activePage}
