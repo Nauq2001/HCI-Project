@@ -489,10 +489,10 @@ const MedicalDashboard = ({ setActivePage }) => {
     const PrescriptionModal = () => (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-md flex items-center justify-center z-50 p-4">
             <div className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl dark:shadow-3xl border border-white/50 dark:border-slate-700/50">
-                <div className="flex justify-between items-center p-8 border-b border-gray-200/50 dark:border-gray-700/50 bg-gradient-to-r from-purple-50/80 to-pink-50/80 dark:from-purple-900/20 dark:to-pink-900/20">
+                <div className="flex justify-between items-center p-8 border-b border-gray-200/50 dark:border-gray-700/50 bg-gradient-to-r from-blue-50/80 to-purple-50/80 dark:from-blue-900/20 dark:to-purple-900/20">
                     <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center shadow-lg">
-                            <Activity className="h-6 w-6 text-white" />
+                        <div className="h-12 w-12 rounded-2xl bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center shadow-lg">
+                            <FileText className="h-6 w-6 text-white" />
                         </div>
                         <div>
                             <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200">Prescription Management</h2>
@@ -508,105 +508,85 @@ const MedicalDashboard = ({ setActivePage }) => {
                 </div>
 
                 <div className="p-8 max-h-[70vh] overflow-y-auto">
-                    {/* Add New Prescription Section */}
-                    <div className="mb-8 p-6 bg-gradient-to-r from-purple-50/60 to-pink-50/60 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl border border-purple-200/50 dark:border-purple-700/50">
-                        <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center gap-2">
-                            <Plus className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                            Add New Prescription
-                        </h3>
-                        <div className="flex space-x-4">
-                            <textarea
-                                value={newPrescription}
-                                onChange={(e) => setNewPrescription(e.target.value)}
-                                placeholder="Enter prescription details here..."
-                                className="flex-1 p-4 border border-gray-300/50 dark:border-gray-600/50 rounded-2xl resize-none h-28 focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 focus:border-transparent transition-all duration-300 bg-white/80 dark:bg-slate-700/80 backdrop-blur-sm text-gray-900 dark:text-gray-100"
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && e.ctrlKey) {
-                                        addPrescription();
-                                    }
-                                }}
+                    {/* Upload Section */}
+                    <div className="mb-8 p-6 border-2 border-dashed border-blue-300/50 dark:border-blue-600/50 rounded-2xl bg-gradient-to-r from-blue-50/60 to-purple-50/60 dark:from-blue-900/20 dark:to-purple-900/20 hover:from-blue-50/80 hover:to-purple-50/80 dark:hover:from-blue-900/30 dark:hover:to-purple-900/30 transition-all duration-300">
+                        <div className="text-center">
+                            <div className="h-16 w-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                                <Upload className="text-white" size={32} />
+                            </div>
+                            <p className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">Upload New Prescription</p>
+                            <p className="text-gray-500 dark:text-gray-400 mb-6">Drag & drop PDF files or click to browse</p>
+                            <input
+                                type="file"
+                                accept=".pdf"
+                                onChange={handleFileUpload}
+                                className="hidden"
+                                id={`prescription-upload-${selectedPatient?.id}`}
+                                key={`prescription-upload-${selectedPatient?.id}-${Date.now()}`}
                             />
-                            <button
-                                onClick={addPrescription}
-                                disabled={!newPrescription.trim()}
-                                className="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-2xl hover:from-purple-600 hover:to-pink-600 transition-all duration-300 hover:scale-105 hover:shadow-lg flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 font-semibold"
+                            <label
+                                htmlFor={`prescription-upload-${selectedPatient?.id}`}
+                                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-4 rounded-2xl hover:from-blue-600 hover:to-purple-600 cursor-pointer transition-all duration-300 hover:scale-105 inline-block font-semibold shadow-lg"
                             >
-                                <Plus size={20} />
-                                <span>Add Prescription</span>
-                            </button>
+                                Choose PDF File
+                            </label>
                         </div>
                     </div>
 
                     {/* Prescriptions List */}
                     <div className="space-y-4">
                         <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-2">
-                            <Activity className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                            Patient Prescriptions ({(prescriptions[selectedPatient?.id] || []).length})
+                            <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                            Saved Prescriptions ({(prescriptions[selectedPatient?.id] || []).length})
                         </h3>
-                        {(prescriptions[selectedPatient?.id] || []).map((prescription, index) => (
-                            <div key={prescription.id} className="p-6 bg-white/70 dark:bg-slate-700/70 backdrop-blur-sm rounded-2xl hover:bg-white/90 dark:hover:bg-slate-700/90 transition-all duration-300 hover:shadow-lg border border-gray-200/50 dark:border-gray-600/50 hover:border-gray-300/50 dark:hover:border-gray-500/50 group">
-                                <div className="flex justify-between items-start mb-4">
-                                    <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                                        <div className="h-8 w-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white text-xs font-bold">
-                                            {prescription.author.split(' ').map(n => n[0]).join('')}
-                                        </div>
-                                        <div>
-                                            <span className="font-medium text-gray-700 dark:text-gray-300">{prescription.author}</span>
-                                            <span className="text-gray-400 dark:text-gray-500 ml-2">• {prescription.date}</span>
-                                        </div>
+                        {(prescriptions[selectedPatient?.id] || []).map((prescription) => (
+                            <div key={prescription.id} className="flex items-center justify-between p-6 bg-white/70 dark:bg-slate-700/70 backdrop-blur-sm rounded-2xl hover:bg-white/90 dark:hover:bg-slate-700/90 transition-all duration-300 hover:shadow-lg border border-gray-200/50 dark:border-gray-600/50 group">
+                                <div className="flex items-center space-x-4">
+                                    <div className="w-14 h-14 bg-gradient-to-r from-red-100 to-pink-100 dark:from-red-900/30 dark:to-pink-900/30 rounded-2xl flex items-center justify-center border border-red-200/50 dark:border-red-700/50">
+                                        <FileText className="text-red-600 dark:text-red-400" size={24} />
                                     </div>
-                                    <div className="flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                        <button
-                                            onClick={() => handleEditStart(prescription)}
-                                            className="p-2 text-purple-500 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-purple-100/50 dark:hover:bg-purple-900/30 rounded-xl transition-all duration-300 hover:scale-110"
-                                        >
-                                            <Edit size={16} />
-                                        </button>
-                                        <button
-                                            onClick={() => deletePrescription(prescription.id)}
-                                            className="p-2 text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-100/50 dark:hover:bg-red-900/30 rounded-xl transition-all duration-300 hover:scale-110"
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
+                                    <div>
+                                        <h4 className="font-semibold text-gray-800 dark:text-gray-200 text-lg">{prescription.name}</h4>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">Date: {prescription.date} • Size: {prescription.size}</p>
                                     </div>
                                 </div>
-
-                                {localEditingPrescription === prescription.id ? (
-                                    <div className="flex space-x-3">
-                                        <textarea
-                                            value={editContent}
-                                            onChange={(e) => setEditContent(e.target.value)}
-                                            className="flex-1 p-4 border border-gray-300/50 dark:border-gray-600/50 rounded-2xl resize-none h-28 focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 focus:border-transparent transition-all duration-300 bg-white/80 dark:bg-slate-700/80 text-gray-900 dark:text-gray-100"
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' && e.ctrlKey) {
-                                                    handleEditSave(prescription.id);
-                                                }
-                                                if (e.key === 'Escape') {
-                                                    handleEditCancel();
-                                                }
-                                            }}
-                                            autoFocus
-                                        />
-                                        <div className="flex flex-col space-y-2">
-                                            <button
-                                                onClick={() => handleEditSave(prescription.id)}
-                                                className="p-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-2xl hover:from-purple-600 hover:to-pink-600 transition-all duration-300 hover:scale-110"
-                                            >
-                                                <Save size={16} />
-                                            </button>
-                                            <button
-                                                onClick={handleEditCancel}
-                                                className="p-3 bg-gray-500 text-white rounded-2xl hover:bg-gray-600 transition-all duration-300 hover:scale-110"
-                                            >
-                                                <X size={16} />
-                                            </button>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <p className="text-gray-700 dark:text-gray-300 leading-relaxed bg-gray-50/50 dark:bg-gray-800/50 p-4 rounded-xl">{prescription.content}</p>
-                                )}
+                                <div className="flex space-x-2">
+                                    <button
+                                        onClick={() => window.open(prescription.url, '_blank')}
+                                        className="p-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-2xl hover:from-blue-600 hover:to-cyan-600 transition-all duration-300 hover:scale-110 shadow-lg"
+                                    >
+                                        <Eye size={16} />
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            const link = document.createElement('a');
+                                            link.href = prescription.url;
+                                            link.download = prescription.name;
+                                            link.click();
+                                        }}
+                                        className="p-3 bg-gradient-to-r from-emerald-500 to-green-500 text-white rounded-2xl hover:from-emerald-600 hover:to-green-600 transition-all duration-300 hover:scale-110 shadow-lg"
+                                    >
+                                        <Download size={16} />
+                                    </button>
+                                    <button
+                                        onClick={() => deletePrescription(prescription.id)}
+                                        className="p-3 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-2xl hover:from-red-600 hover:to-pink-600 transition-all duration-300 hover:scale-110 shadow-lg"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </div>
                             </div>
                         ))}
+
+                        {(!prescriptions[selectedPatient?.id] || prescriptions[selectedPatient?.id].length === 0) && (
+                            <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+                                <div className="h-20 w-20 bg-gray-100 dark:bg-gray-800 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                                    <FileText size={40} className="opacity-50" />
+                                </div>
+                                <h4 className="text-lg font-semibold mb-2">No prescriptions found</h4>
+                                <p>Upload your first prescription for this patient</p>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
