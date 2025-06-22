@@ -21,12 +21,12 @@ function Sidebar({ activePage, setActivePage, collapsed }) {
     };
 
     return (
-        <div className="h-full bg-[#F4F8FF] flex flex-col items-center p-3 gap-2">
+        <div className="h-full bg-[#F4F8FF] dark:bg-slate-900 flex flex-col items-center p-3 gap-2">
             {/* Logo */}
             {!collapsed && (
                 <div className="w-full h-16 flex items-center gap-2 p-3">
                     <img src={logo} alt="logo" className="w-11 h-10 rounded-full" />
-                    <span className="text-xl font-bold">Doctor Dashboard</span>
+                    <span className="text-xl font-bold text-gray-800 dark:text-gray-200">Doctor Dashboard</span>
                 </div>
             )}
 
@@ -37,14 +37,14 @@ function Sidebar({ activePage, setActivePage, collapsed }) {
                     onClick={() => handleNavigation(btn)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer
                         transition-all duration-300 ${activePage === btn.label
-                        ? 'bg-[#7FD9F7] scale-[1.03]'
-                        : 'bg-white hover:bg-[#d2f2fd] hover:scale-[1.02]'}
+                        ? 'bg-[#7FD9F7] dark:bg-blue-600 scale-[1.03]'
+                        : 'bg-white dark:bg-slate-800 hover:bg-[#d2f2fd] dark:hover:bg-slate-700 hover:scale-[1.02]'}
                     `}
                 >
-                    <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-white">
+                    <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-white dark:bg-slate-700">
                         {btn.icon}
                     </div>
-                    {!collapsed && <span className="text-black font-medium">{btn.label}</span>}
+                    {!collapsed && <span className="text-black dark:text-gray-200 font-medium">{btn.label}</span>}
                 </div>
             ))}
         </div>
