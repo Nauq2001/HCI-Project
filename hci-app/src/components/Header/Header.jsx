@@ -106,11 +106,6 @@ export default function Header({ toggleSidebar, activePage, onLogout, isDarkMode
                 </div>
 
                 <div className="flex items-center space-x-3">
-                    <input
-                        type="text"
-                        placeholder="🔍 Search"
-                        className="px-3 py-1.5 text-sm rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-sky-400 dark:focus:ring-sky-500"
-                    />
 
                     {/* User Menu Container */}
                     <div className="relative" ref={userMenuRef}>
