@@ -6,36 +6,60 @@ Praxisalltag.
 - **Praxisalltag** ➜ *subject of research*
 - **Dashboard** ➜ *Möglichst viele Informationen der Patientinnen in einem benutzbaren interaktiven User Interface*
 
-### Install Tailwind CSS
+The structure of the main folders in our project
 
-**Install Tailwind CSS**  
-
-Install tailwindcss and @tailwindcss/vite via npm.  
-```npm install tailwindcss @tailwindcss/vite```  
-
-**Configure the Vite plugin**
-
-Add the @tailwindcss/vite plugin to your Vite configuration.
 ```
-import { defineConfig } from 'vite'
-import tailwindcss from '@tailwindcss/vite'
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-  ],
-})
+hci-app/
+├── node_modules/      # Contains all installed project dependencies
+├── src/               # Main source code of the application
+│   ├── assets/        # Static assets like images or icons
+│   ├── components/    # Reusable UI components (e.g., Header, Sidebar)
+│   ├── pages/         # Different application pages (e.g., Login, Appointment)
+│   ├── router/        # Routing configuration for navigation
+
 ```
 
-**Import Tailwind CSS**  
+### 1. Was sind die Haupt-Komponenten und Funktionen der Anwendung?
+   Die Anwendung ist ein medizinisches Dashboard mit folgenden Kernfunktionen:
 
-Add an @import to your CSS file that imports Tailwind CSS.
-``` 
-@import "tailwindcss" 
-```
+- LoginPage & ForgotPasswordPopup
+→ Authentifizierung & Passwort-Wiederherstellung
 
-**Start your build process**  
+- OverviewPage
+→ Dashboard mit Patient*innen, Notizen und Statistiken
 
-Run your build process with npm run dev or whatever command is configured in your package.json file.
+- AppointmentPage
+→ Verwaltung und Planung von Terminen
 
-``` npm run dev ```
+- MyPatientPage
+→ Detaillierte Patientenakte inkl. Behandlungsverlauf & Dokumente
+
+- MedicinePage
+→ Rezeptverwaltung und PDF-Export für verschriebene Medikamente
+
+- Header & Sidebar
+→ Navigation, Benutzeroptionen, Logout und Darkmode
+
+### 2. Welche Bibliotheken und Tools werden neben React benötigt?
+   Kategorie	Tool/Bibliothek
+   Routing	react-router-dom
+   Styling	Tailwind CSS
+   Icons	lucide-react, react-icons
+   PDF-Export	jspdf
+   Build Tool	Vite
+   State Management	useState, useEffect, useContext (kein Redux nötig)
+   Code Qualität	eslint, prettier
+
+### 3. Werden mobile und Desktop-Ansichten benötigt?
+   Ja, die Anwendung ist responsiv und unterstützt sowohl mobile als auch Desktop-Ansichten, umgesetzt mit Tailwind CSS Breakpoints (sm, md, lg, etc.).
+
+### 4. Welche Daten werden benötigt und wo können Sie diese finden?
+Lokale Daten: Termine, Patientennotizen und Zustände werden im localStorage gespeichert (z. B. appointmentTasks, appointmentRequests).
+
+Patientendaten aus einer medizinischen Datenbank (z. B. FHIR-kompatibel)
+
+Aktuell ist keine echte Backend-Anbindung vorhanden, aber Platz für zukünftige Erweiterung vorhanden (z. B. mit fetch()/axios).
+
+### 5. Wie sehen Code-Splitting und die Ordnerstruktur aus?
+   📦 Code-Splitting:
+   Seiten wie AppointmentPage, MedicinePage etc. können über React.lazy() und Suspense dynamisch geladen werden.
