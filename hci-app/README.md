@@ -53,11 +53,11 @@ hci-app/
 - **localStorage** als Datenspeicher, mock_daten
 - **jsPDF** zur PDF-Generierung  
 
- Date       | Description                                                               | Author                              |
-|------------|---------------------------------------------------------------------------|-------------------------------------|
-| 22-05-2025 | Initial project setup with Vite, React, Tailwind, ESLint                  | Thanh Cong Nguyen, Hong Quan Nguyen |
-| 10-06-2025 | Implemented login page and forgot password popup                          | Hong Quan Nguyen                    |
-| 10-06-2025 | Overview dashboard added with patient stats, notes, and interactions      | Thanh Cong Nguyen                   |
-| 16-06-2025 | Medicine page created with PDF export and prescription logic              | Timothy Hioe                        |
-| 18-06-2025 | ️ MyPatient page implemented with treatment timeline and file attachments | Nguyen Vu                           |
-| 20-06-2025 | Appointment module added with calendar view and sample patients           | Manh Trung Hoang                    |
+ Date       | Description                                                                                                           | Author                              |
+|------------|-----------------------------------------------------------------------------------------------------------------------|-------------------------------------|
+| 22-05-2025 | Initial project setup with Vite, React, Tailwind, ESLint                                                              | Thanh Cong Nguyen, Hong Quan Nguyen |
+| 10-06-2025 | Implemented login page and forgot password popup                                                                      | Hong Quan Nguyen                    |
+| 10-06-2025 | - Overview dashboard added list of today patients, note, appointment request with sorting. <br/>- Header and Sidebar. | Thanh Cong Nguyen                   |
+| 16-06-2025 | Medicine page created with PDF export and prescription logic                                                          | Timothy Hioe                        |
+| 18-06-2025 | ️ MyPatient page implemented with treatment timeline and file attachments                                             | Nguyen Vu                           |
+| 20-06-2025 | Appointment module added with calendar view and sample patients                                                       | Manh Trung Hoang                    |
