@@ -51,13 +51,15 @@ hci-app/
 - **Tailwind CSS** für responsives Design
 - **React Router** für Navigation
 - **localStorage** als Datenspeicher, mock_daten
-- **jsPDF** zur PDF-Generierung  
+- **jsPDF** zur PDF-Generierung
 
- Date       | Description                                                                                                           | Author                              |
-|------------|-----------------------------------------------------------------------------------------------------------------------|-------------------------------------|
-| 22-05-2025 | Initial project setup with Vite, React, Tailwind, ESLint                                                              | Thanh Cong Nguyen, Hong Quan Nguyen |
-| 10-06-2025 | Implemented login page and forgot password popup                                                                      | Hong Quan Nguyen                    |
-| 10-06-2025 | - Overview dashboard added list of today patients, note, appointment request with sorting. <br/>- Header and Sidebar. | Thanh Cong Nguyen                   |
-| 16-06-2025 | Medicine page created with PDF export and prescription logic                                                          | Timothy Hioe                        |
-| 18-06-2025 | ️ MyPatient page implemented with treatment timeline and file attachments                                             | Nguyen Vu                           |
-| 20-06-2025 | Appointment module added with calendar view and sample patients                                                       | Manh Trung Hoang                    |
+
+| Version   | Date       | Description                                                                                                       | Author                              |
+|-----------|------------|-------------------------------------------------------------------------------------------------------------------|-------------------------------------|
+| `v1.0.0`  | 22.05.2025 | Project initialized with React, Tailwind CSS, Vite and ESLint setup                                               | Thanh Cong Nguyen, Hong Quan Nguyen |
+| `v1.1.0`  | 30.05.2025 | Login system added, including Forgot Password popup, Routing                                                      | Hong Quan Nguyen                    |
+| `v1.2.0`  | 05.06.2025 | - Overview dashboard added list of today patients, note, appointment request with sorting.  <br/>- Header and Sidebar. | Thanh Cong Nguyen                   |
+| `v1.3.0`  | 10.06.2025 | Medicine page created with PDF export and prescription logic                                                      | Timothy Hioe                        |
+| `v1.4.0`  | 11.06.2025 | MyPatient page implemented with treatment timeline and file attachments                                           | Nguyen Vu                           |
+| `v1.5.0`  | 14.06.2025 | Appointment module added with calendar view and sample patients                                                   | Manh Trung Hoang                    |
+| `v1.6.0`  | 18.06.2025 | Dark mode support, improved UI polish, code cleanup and animations, documentation improvements                    | Thanh Cong Nguyen, Hong Quan Nguyen |
