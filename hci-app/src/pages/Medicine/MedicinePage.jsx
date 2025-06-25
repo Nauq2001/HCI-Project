@@ -495,13 +495,6 @@ const MedicinePage = () => {
 
                   <div className="flex gap-3">
                     <button
-                        onClick={() => setShowPreview(!showPreview)}
-                        className="flex-1 bg-gradient-to-r from-blue-400 to-blue-500 text-white py-3 rounded-2xl font-semibold transition-all duration-300 hover:from-blue-500 hover:to-blue-600 hover:scale-105 hover:shadow-lg flex items-center justify-center gap-2"
-                    >
-                      <Eye className="w-5 h-5" />
-                      Preview
-                    </button>
-                    <button
                         onClick={handleExport}
                         disabled={Object.keys(selectedMedicines).filter(med => selectedMedicines[med] > 0).length === 0}
                         className="flex-1 bg-gradient-to-r from-green-400 to-green-500 text-white py-3 rounded-2xl font-semibold transition-all duration-300 hover:from-green-500 hover:to-green-600 hover:scale-105 hover:shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
