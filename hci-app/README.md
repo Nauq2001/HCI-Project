@@ -1,6 +1,6 @@
 # Medical Dashboard
 
-Ein medizinisches Dashboard zur Verwaltung von Terminen, Patient*innen, Rezepten und Notizen  
+The Doctor Dashboard is a responsive web-based medical management system designed for clinics and healthcare professionals. It allows users to log in, manage appointments, view and edit patient data, generate prescriptions, and handle notes – all in an intuitive and modern UI. 
 
 ---
 
@@ -36,23 +36,46 @@ Nach dem Start ist die Anwendung erreichbar unter:
 ### Struktur des Projekts
 
 ```
-hci-app/
-├── node_modules/      # Contains all installed project dependencies
-├── src/               # Main source code of the application
-│   ├── assets/        # Static assets like images or icons
-│   ├── components/    # Reusable UI components (e.g., Header, Sidebar)
-│   ├── pages/         # Different application pages (e.g., Login, Appointment)
-│   ├── router/        # Routing configuration for navigation
-
+src/
+├── assets/           # Images, logos, icons
+├── components/       # Reusable UI components
+│   ├── Header.jsx
+│   └── Sidebar.jsx
+├── pages/            # Feature-specific screens
+│   ├── Login/        → LoginPage, ForgotPasswordPopup
+│   ├── Appointment/  → Calendar-based appointment system
+│   ├── MyPatient/    → Patient detail view, treatment timeline
+│   ├── Medicine/     → Medicine selection + prescription PDF
+│   └── Overview/     → Main dashboard with stats and notes
+├── router/           # Application routing (if present)
+├── App.jsx / main.jsx → Entry point and root component
 ```
+### Features Summary
 
-### Verwendete Technologien
-- **React** + **Vite**
-- **Tailwind CSS** für responsives Design
-- **React Router** für Navigation
-- **localStorage** als Datenspeicher, mock_daten
-- **jsPDF** zur PDF-Generierung
+- Secure login with email & password
+- Appointment management with time slots and status
+- Patient details with treatment history and downloadable documents
+- Medicine prescription and dynamic PDF export
+- Add, edit, and delete notes per patient
+- Light & Dark mode support
 
+
+
+### Technologies Used
+
+| Purpose            | Stack / Tools                        |
+|--------------------|--------------------------------------|
+| Frontend Framework | React.js                             |
+| Styling            | Tailwind CSS                         |
+| Routing            | React Router DOM                     |
+| PDF Generation     | jsPDF                                |
+| Icons              | lucide-react, react-icons            |
+| State Management   | React Hooks (`useState`, `useEffect`)|
+| Build Tool         | Vite                                 |
+| Data Storage       | localStorage (simulated backend)     |
+
+
+### Realease Notes
 
 | Version   | Date       | Description                                                                                                       | Author                              |
 |-----------|------------|-------------------------------------------------------------------------------------------------------------------|-------------------------------------|
