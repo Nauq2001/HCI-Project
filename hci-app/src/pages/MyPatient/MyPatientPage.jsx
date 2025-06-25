@@ -162,9 +162,10 @@ export default function MyPatientPage() {
 
     // Generate files based on patient
     const generatePatientFiles = (patient) => {
+        let idCounter = Date.now();
         const baseFiles = [
-            { id: 1, name: 'Medical records.pdf' },
-            { id: 2, name: 'Insurance.pdf' }
+            { id: ++idCounter, name: 'Medical records.pdf' },
+            { id: ++idCounter, name: 'Insurance.pdf' }
         ];
 
         // Add treatment-specific files
@@ -173,93 +174,93 @@ export default function MyPatientPage() {
         switch (patient.treatmentType) {
             case "Chemotherapy":
                 treatmentFiles.push(
-                    { id: 3, name: 'Chemotherapy Protocol.pdf' },
-                    { id: 4, name: 'Blood Test Results.pdf' },
-                    { id: 5, name: 'Treatment Schedule.pdf' }
+                    { id: ++idCounter, name: 'Chemotherapy Protocol.pdf' },
+                    { id: ++idCounter, name: 'Blood Test Results.pdf' },
+                    { id: ++idCounter, name: 'Treatment Schedule.pdf' }
                 );
                 break;
             case "Physical Therapy":
                 treatmentFiles.push(
-                    { id: 3, name: 'Physical Assessment.pdf' },
-                    { id: 4, name: 'Exercise Plan.pdf' },
-                    { id: 5, name: 'Progress Report.pdf' }
+                    { id: ++idCounter, name: 'Physical Assessment.pdf' },
+                    { id: ++idCounter, name: 'Exercise Plan.pdf' },
+                    { id: ++idCounter, name: 'Progress Report.pdf' }
                 );
                 break;
             case "Sports Medicine":
                 treatmentFiles.push(
-                    { id: 3, name: 'Injury Report.pdf' },
-                    { id: 4, name: 'Rehabilitation Plan.pdf' },
-                    { id: 5, name: 'Recovery Timeline.pdf' }
+                    { id: ++idCounter, name: 'Injury Report.pdf' },
+                    { id: ++idCounter, name: 'Rehabilitation Plan.pdf' },
+                    { id: ++idCounter, name: 'Recovery Timeline.pdf' }
                 );
                 break;
             case "Cardiology":
                 treatmentFiles.push(
-                    { id: 3, name: 'ECG Results.pdf' },
-                    { id: 4, name: 'Cardiac Assessment.pdf' },
-                    { id: 5, name: 'Heart Monitoring Data.pdf' }
+                    { id: ++idCounter, name: 'ECG Results.pdf' },
+                    { id: ++idCounter, name: 'Cardiac Assessment.pdf' },
+                    { id: ++idCounter, name: 'Heart Monitoring Data.pdf' }
                 );
                 break;
             case "Dermatology":
                 treatmentFiles.push(
-                    { id: 3, name: 'Skin Analysis.pdf' },
-                    { id: 4, name: 'Treatment Plan.pdf' },
-                    { id: 5, name: 'Before-After Photos.pdf' }
+                    { id: ++idCounter, name: 'Skin Analysis.pdf' },
+                    { id: ++idCounter, name: 'Treatment Plan.pdf' },
+                    { id: ++idCounter, name: 'Before-After Photos.pdf' }
                 );
                 break;
             case "Neurology":
                 treatmentFiles.push(
-                    { id: 3, name: 'Neurological Exam.pdf' },
-                    { id: 4, name: 'Brain Scan Results.pdf' },
-                    { id: 5, name: 'Treatment Protocol.pdf' }
+                    { id: ++idCounter, name: 'Neurological Exam.pdf' },
+                    { id: ++idCounter, name: 'Brain Scan Results.pdf' },
+                    { id: ++idCounter, name: 'Treatment Protocol.pdf' }
                 );
                 break;
             case "Orthopedics":
                 treatmentFiles.push(
-                    { id: 3, name: 'X-Ray Results.pdf' },
-                    { id: 4, name: 'Surgical Report.pdf' },
-                    { id: 5, name: 'Physical Therapy Plan.pdf' }
+                    { id: ++idCounter, name: 'X-Ray Results.pdf' },
+                    { id: ++idCounter, name: 'Surgical Report.pdf' },
+                    { id: ++idCounter, name: 'Physical Therapy Plan.pdf' }
                 );
                 break;
             case "Pediatrics":
                 treatmentFiles.push(
-                    { id: 3, name: 'Growth Chart.pdf' },
-                    { id: 4, name: 'Vaccination Record.pdf' },
-                    { id: 5, name: 'Development Assessment.pdf' }
+                    { id: ++idCounter, name: 'Growth Chart.pdf' },
+                    { id: ++idCounter, name: 'Vaccination Record.pdf' },
+                    { id: ++idCounter, name: 'Development Assessment.pdf' }
                 );
                 break;
             case "Gynecology":
                 treatmentFiles.push(
-                    { id: 3, name: 'Gynecological Exam.pdf' },
-                    { id: 4, name: 'Ultrasound Results.pdf' },
-                    { id: 5, name: 'Treatment Plan.pdf' }
+                    { id: ++idCounter, name: 'Gynecological Exam.pdf' },
+                    { id: ++idCounter, name: 'Ultrasound Results.pdf' },
+                    { id: ++idCounter, name: 'Treatment Plan.pdf' }
                 );
                 break;
             case "Internal Medicine":
                 treatmentFiles.push(
-                    { id: 3, name: 'Medical History.pdf' },
-                    { id: 4, name: 'Lab Results.pdf' },
-                    { id: 5, name: 'Treatment Protocol.pdf' }
+                    { id: ++idCounter, name: 'Medical History.pdf' },
+                    { id: ++idCounter, name: 'Lab Results.pdf' },
+                    { id: ++idCounter, name: 'Treatment Protocol.pdf' }
                 );
                 break;
             case "Psychiatry":
                 treatmentFiles.push(
-                    { id: 3, name: 'Psychological Assessment.pdf' },
-                    { id: 4, name: 'Therapy Notes.pdf' },
-                    { id: 5, name: 'Medication Plan.pdf' }
+                    { id: ++idCounter, name: 'Psychological Assessment.pdf' },
+                    { id: ++idCounter, name: 'Therapy Notes.pdf' },
+                    { id: ++idCounter, name: 'Medication Plan.pdf' }
                 );
                 break;
             case "Urology":
                 treatmentFiles.push(
-                    { id: 3, name: 'Urological Exam.pdf' },
-                    { id: 4, name: 'Test Results.pdf' },
-                    { id: 5, name: 'Treatment Plan.pdf' }
+                    { id: ++idCounter, name: 'Urological Exam.pdf' },
+                    { id: ++idCounter, name: 'Test Results.pdf' },
+                    { id: ++idCounter, name: 'Treatment Plan.pdf' }
                 );
                 break;
             default:
                 treatmentFiles.push(
-                    { id: 3, name: 'Treatment Plan.pdf' },
-                    { id: 4, name: 'Medical Report.pdf' },
-                    { id: 5, name: 'Follow-up Schedule.pdf' }
+                    { id: ++idCounter, name: 'Treatment Plan.pdf' },
+                    { id: ++idCounter, name: 'Medical Report.pdf' },
+                    { id: ++idCounter, name: 'Follow-up Schedule.pdf' }
                 );
         }
 
@@ -271,17 +272,27 @@ export default function MyPatientPage() {
     const [hoveredFile, setHoveredFile] = useState(null);
     const [uploadingFiles, setUploadingFiles] = useState(new Set());
     const [selectedFiles, setSelectedFiles] = useState([]);
+    const [deletedDefaultFiles, setDeletedDefaultFiles] = useState(new Set());
     const fileInputRef = useRef(null);
+    const lastPatientRef = useRef(null);
 
     // Update files when patient changes
     useEffect(() => {
-        // Only update files if we don't have any uploaded files
-        // This prevents overriding user-uploaded files when patient data changes
-        const hasUploadedFiles = files.some(file => file.isUploaded);
-        if (!hasUploadedFiles) {
-            setFiles(generatePatientFiles(patient));
+        // Only update if patient has actually changed
+        if (lastPatientRef.current !== patient.id) {
+            lastPatientRef.current = patient.id;
+            
+            const newDefaultFiles = generatePatientFiles(patient);
+            // Filter out files that user has deleted
+            const filteredDefaultFiles = newDefaultFiles.filter(file => !deletedDefaultFiles.has(file.name));
+            
+            // Preserve any uploaded files
+            const uploadedFiles = files.filter(file => file.isUploaded);
+            
+            // Combine filtered default files with uploaded files
+            setFiles([...filteredDefaultFiles, ...uploadedFiles]);
         }
-    }, [patient]);
+    }, [patient.id, deletedDefaultFiles]);
 
     useEffect(() => {
         setIsLoaded(true);
@@ -501,11 +512,27 @@ Clinic: ${patient.clinic}`;
         console.log('Removing file with ID:', fileId);
         console.log('Current files:', files);
         
+        // Find the file being removed
+        const fileToRemove = files.find(file => file.id === fileId);
+        
+        // If it's a default file (not uploaded), ask for confirmation
+        if (fileToRemove && !fileToRemove.isUploaded) {
+            const isConfirmed = window.confirm(`Are you sure you want to delete "${fileToRemove.name}"? This is a system file and will be removed from this patient's records.`);
+            if (!isConfirmed) {
+                return;
+            }
+        }
+        
         setFiles(prevFiles => {
             const newFiles = prevFiles.filter(file => file.id !== fileId);
             console.log('Files after removal:', newFiles);
             return newFiles;
         });
+        
+        // If it's a default file (not uploaded), track it as deleted
+        if (fileToRemove && !fileToRemove.isUploaded) {
+            setDeletedDefaultFiles(prev => new Set([...prev, fileToRemove.name]));
+        }
     };
 
     return (
@@ -778,12 +805,18 @@ Clinic: ${patient.clinic}`;
                                                     <button
                                                         className="p-2 rounded-xl text-gray-500 hover:text-blue-600 hover:bg-blue-100 transition-all duration-300 hover:scale-110"
                                                         onClick={() => handleDownload(file.name, file.id)}
+                                                        title="Download file"
                                                     >
                                                         <Download className="h-5 w-5" />
                                                     </button>
                                                     <button
-                                                        className="p-2 rounded-xl text-gray-500 hover:text-red-600 hover:bg-red-100 transition-all duration-300 hover:scale-110"
+                                                        className={`p-2 rounded-xl transition-all duration-300 hover:scale-110 ${
+                                                            file.isUploaded 
+                                                                ? 'text-gray-500 hover:text-red-600 hover:bg-red-100' 
+                                                                : 'text-red-500 hover:text-red-700 hover:bg-red-100 border border-red-200'
+                                                        }`}
                                                         onClick={() => handleRemove(file.id)}
+                                                        title={file.isUploaded ? "Delete uploaded file" : "Delete system file"}
                                                     >
                                                         <X className="h-5 w-5" />
                                                     </button>
