@@ -12,7 +12,7 @@ export default function Header({ toggleSidebar, activePage, onLogout, isDarkMode
     const [showSettings, setShowSettings] = useState(false);
     const userMenuRef = useRef(null);
 
-    // Đóng menu khi click bên ngoài
+    // Close menus when clicking outside
     useEffect(() => {
         function handleClickOutside(event) {
             if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
