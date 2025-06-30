@@ -88,3 +88,43 @@ We used a **between-subject design**: each group used only one system.
 
 ### 4.1 System Usability Scale (SUS) Questionnaire
 *(Include the SUS questionnaire here if required by your instructor)* 
+
+FrageBogen 
+ #1. Login & Zugang
+Fragen (Likert-Skala 1–5):
+1.Ich konnte mich problemlos im System anmelden.
+2.Die Rückmeldungen bei falscher Eingabe waren verständlich.
+3.Die Passwort-Vergessen-Funktion ist leicht auffindbar und hilfreich.
+
+#2 Patientenverwaltung
+Fragen (Likert-Skala 1–5):
+1.Das Anlegen eines neuen Patienten war einfach und verständlich.
+2.Ich konnte Patientendaten schnell finden und bearbeiten.
+3.Die Übersicht der Patientendaten ist übersichtlich gestaltet.
+4.Das Hinzufügen und Bearbeiten von Notizen zu Patienten war intuitiv.
+
+#3  Terminverwaltung
+Fragen (Likert-Skala 1–5):
+1.Das Anlegen eines neuen Termins war unkompliziert.
+2.Die Übersicht über alle Termine ist klar und verständlich.
+3.Ich konnte Termine einfach bearbeiten oder löschen.
+4.Die Kalenderfunktion unterstützt mich bei der Terminplanung.
+
+#4  Medikamentenverwaltung & Rezept-Export
+Fragen (Likert-Skala 1–5):
+Ich konnte Medikamente einfach suchen und auswählen.
+Das Hinzufügen von Medikamenten zu einem Rezept war verständlich.
+Die Exportfunktion (PDF) für Rezepte ist nützlich und funktionierte fehlerfrei.
+Die Darstellung der Medikamentenliste ist übersichtlich.
+
+#5  Allgemeine Usability (SUS-Auszug, angepasst)
+Fragen (Likert-Skala 1–5):
+1.Ich würde das System regelmäßig nutzen wollen.
+2.Ich fand das System insgesamt einfach zu bedienen.
+3.Ich fühlte mich bei der Nutzung des Systems sicher.
+4.Ich konnte alle Aufgaben ohne fremde Hilfe erledigen.
+
+#6. Offene Fragen
+1.Was hat Ihnen besonders gut gefallen?
+2.Wo hatten Sie Schwierigkeiten?
+3.Welche Funktionen würden Sie sich noch wünschen?
