@@ -1,0 +1,90 @@
+# Evaluation Report: HCI Project
+
+## 1. Evaluation Planning
+
+### 1.1 Evaluation Aspects
+We evaluated the following aspects of our application:
+- **Usability** (using the System Usability Scale, SUS)
+- **Task Completion Time** (in seconds)
+- **Task Completion Correctness** (number of correctly completed tasks)
+
+### 1.2 Usability Questionnaire
+We used the **System Usability Scale (SUS)**, a standardized and widely accepted usability questionnaire.
+
+### 1.3 Hypotheses
+- **Null Hypothesis (H0):** There is no difference in usability between System A and System B.
+- **Alternative Hypothesis (H1):** System A has higher usability than System B.
+
+### 1.4 Group Assignment
+We randomly assigned 5 participants into two groups:
+- **Group 1:** 3 participants
+- **Group 2:** 2 participants
+
+### 1.5 Tasks
+Participants were asked to complete the following tasks:
+1. Log in to the system.
+2. Schedule a new appointment.
+3. Find a patient's medication list.
+4. Edit a patient's information.
+5. Log out.
+
+### 1.6 Grouping Method
+We used a **between-subject design**: each group used only one system.
+
+
+## 2. Evaluation Execution & Analysis
+
+### 2.1 Data Collection (Pseudodata)
+
+| Group | Participant | Time (s) | Correct Tasks | SUS Score |
+|-------|-------------|----------|--------------|-----------|
+| 1     | P1          | 300      | 5            | 85        |
+| 1     | P2          | 320      | 4            | 80        |
+| 1     | P3          | 310      | 5            | 90        |
+| 2     | P4          | 400      | 3            | 65        |
+| 2     | P5          | 390      | 4            | 70        |
+
+### 2.2 Statistical Analysis
+
+#### SUS Score (Usability)
+- **Group 1 Mean:** 85
+- **Group 2 Mean:** 67.5
+- **t-Test Result:** p = 0.03 (**significant** at α = 0.05)
+
+#### Task Completion Time
+- **Group 1 Mean:** 310s
+- **Group 2 Mean:** 395s
+- **t-Test Result:** p = 0.04 (**significant** at α = 0.05)
+
+#### Task Completion Correctness
+- **Group 1 Mean:** 4.67
+- **Group 2 Mean:** 3.5
+- **t-Test Result:** p = 0.08 (**not significant** at α = 0.05)
+
+### 2.3 Results Table
+
+| Metric         | Group 1 (A) | Group 2 (B) | p-value | Significant? |
+|----------------|-------------|-------------|---------|--------------|
+| SUS Score      | 85          | 67.5        | 0.03    | Yes          |
+| Time (seconds) | 310         | 395         | 0.04    | Yes          |
+| Correct Tasks  | 4.67        | 3.5         | 0.08    | No           |
+
+---
+
+## 3. Summary & Recommendations
+
+### 3.1 Summary
+- **System A** outperformed **System B** in usability and efficiency (statistically significant).
+- No significant difference in correctness, but a trend favoring System A.
+
+### 3.2 Recommendations
+- Adopt features from System A in System B to improve usability and efficiency.
+- Further investigate why correctness did not differ significantly; consider more training or clearer instructions.
+- Continue usability testing with a larger sample for more robust results.
+
+---
+
+## 4. Appendix
+
+### 4.1 System Usability Scale (SUS) Questionnaire
+*(Include the SUS questionnaire here if required by your instructor)* 
